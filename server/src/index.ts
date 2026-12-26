@@ -1,9 +1,11 @@
+import { once } from 'node:events'
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import { WebSocketServer } from 'ws'
 import { HttpError, sendJson } from './http.js'
 import { requestAllowed } from './origin.js'
 import { createRouter } from './router.js'
 import { catalogRoutes } from './routes/catalog.js'
+import { serveClient } from './routes/client.js'
 import { modelRoutes } from './routes/models.js'
 import { riderRoutes } from './routes/rider.js'
 import { venueRoutes } from './routes/venues.js'
@@ -22,7 +24,8 @@ const dispatch = createRouter([
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
   if (!requestAllowed(req.headers)) throw new HttpError(403, 'request from another site or host refused (see PREFLIGHT_ALLOWED_HOSTS in the README)')
-  await dispatch(req, res, new URL(req.url ?? '/', 'http://localhost').pathname)
+  const path = new URL(req.url ?? '/', 'http://localhost').pathname
+  await (path.startsWith('/api/') ? dispatch(req, res, path) : serveClient(req, res, path))
 }
 
 const server = createServer((req, res) => {
@@ -40,4 +43,7 @@ wss.on('connection', (socket) => {
   socket.send(JSON.stringify({ type: 'hello' }))
 })
 
-server.listen(PORT, HOST, () => console.log(`preflight server on ${HOST}:${PORT}`))
+// Awaited, so whoever imports this file (the desktop app) goes on once the server answers, or hears why it cannot.
+server.listen(PORT, HOST)
+await once(server, 'listening')
+console.log(`preflight server on ${HOST}:${PORT}`)

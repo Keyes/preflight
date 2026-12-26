@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer, type AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -19,9 +19,15 @@ async function freePort(): Promise<number> {
 }
 
 const dir = await mkdtemp(join(tmpdir(), 'preflight-http-'))
+// a stand-in for the built client, beside a file that must stay out of reach
+const clientDir = join(dir, 'client')
+await mkdir(join(clientDir, 'assets'), { recursive: true })
+await writeFile(join(clientDir, 'index.html'), '<title>client</title>')
+await writeFile(join(clientDir, 'assets', 'app-1.js'), 'let a')
+await writeFile(join(dir, 'secret.txt'), 'secret')
 const port = await freePort()
 const server = spawn(process.execPath, ['--import', 'tsx', fileURLToPath(new URL('./index.ts', import.meta.url))], {
-  env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', VENUES_DIR: dir },
+  env: { ...process.env, PORT: String(port), HOST: '127.0.0.1', VENUES_DIR: join(dir, 'venues'), CLIENT_DIR: clientDir },
   stdio: ['ignore', 'pipe', 'inherit'],
 })
 await new Promise<void>((resolve, reject) => {
@@ -260,4 +266,18 @@ test('answers 404 for a venue or a path that does not exist, and 405 for a metho
   assert.equal((await call('GET', '/venues/not-an-id/rider')).status, 404)
   assert.equal((await call('GET', '/nothing')).status, 404)
   assert.equal((await call('PUT', `/venues/${missing}/model.glb`)).status, 405)
+})
+
+test('serves the built client beside the API, and nothing outside its folder', async () => {
+  const get = (path: string, init?: RequestInit) => fetch(`http://127.0.0.1:${port}${path}`, init)
+  const page = await get('/')
+  assert.equal(page.headers.get('content-type'), 'text/html; charset=utf-8')
+  assert.equal(await page.text(), '<title>client</title>')
+  const script = await get('/assets/app-1.js')
+  assert.equal(script.headers.get('content-type'), 'text/javascript; charset=utf-8')
+  assert.match(script.headers.get('cache-control') ?? '', /immutable/)
+  assert.equal((await get('/', { method: 'HEAD' })).status, 200)
+  assert.equal((await get('/', { method: 'POST' })).status, 405)
+  assert.equal((await get('/%')).status, 400)
+  for (const path of ['/..%2fsecret.txt', '/%2e%2e%2fsecret.txt', '/assets', '/missing.js', '/%00']) assert.equal((await get(path)).status, 404, path)
 })
