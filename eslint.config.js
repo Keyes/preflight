@@ -73,7 +73,7 @@ export default defineConfig(
     ['server/src/services/**', 'server/src/rider/**'],
     [{ group: ['../routes/*', '../../routes/*'], message: 'Routes use services and the rider pipeline, not the other way round.' }],
   ),
-  { files: ['server/**', 'shared/**', '*.js'], languageOptions: { globals: globals.node } },
+  { files: ['server/**', 'shared/**', 'desktop/**', '*.js'], languageOptions: { globals: globals.node } },
   // browser tests run in Node, and hand some functions to the page
   { files: ['e2e/**'], languageOptions: { globals: { ...globals.node, ...globals.browser } } },
   // Config files are not part of a tsconfig, so they get the rules that need no type information.

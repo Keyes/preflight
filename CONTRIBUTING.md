@@ -32,6 +32,12 @@ What the checks enforce, and what a review looks at beyond them, is in [docs/eng
 - Update the README (and `docs/roadmap.md`) when you change what the app can do or how it's set up.
 - Commit messages are one plain sentence that says what the change does, for example "Hide small floor objects while the rider plan is being placed".
 
+## Releasing the desktop app
+
+Push a version tag (`git tag v1.2.3`, then `git push origin v1.2.3`). [`release.yml`](.github/workflows/release.yml) builds the macOS and Windows apps, tries each zip (it starts, makes the demo club, and keeps venues and settings through an update) and puts both in a **draft** release. Try the downloads, then publish the draft. The same build and checks, without a release, run for a pull request that touches `desktop/` or the workflow, and from "Run workflow" on the Actions page. To run them on your own machine: `npm run build -w desktop`, then `npm run release -w desktop`.
+
+The app's name and port, and the shape of `venue.json`, have to stay readable for the next version: the name decides the folder with the user's data, the port decides which browser settings the app finds.
+
 ## Keep other people's files out
 
 Don't commit venue models (`.skp`, `.glb` of real venues), tech riders, patch plans or the SketchUp SDK. They usually belong to someone else, and the SDK's license doesn't allow redistributing it. `.gitignore` covers the usual paths; check `git status` before you commit anyway.
