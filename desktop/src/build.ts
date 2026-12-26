@@ -39,7 +39,7 @@ await build({
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
 })
 
-const canvasBinary = `node_modules/@napi-rs/canvas-${process.platform}-${process.arch}`
+const canvasBinary = `node_modules/@napi-rs/canvas-${process.platform}-${process.arch}${process.platform === 'win32' ? '-msvc' : ''}`
 await Promise.all([
   copy('LICENSE'),
   copy('client/dist'),
