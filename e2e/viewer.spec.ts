@@ -156,6 +156,12 @@ test('aiming: T, then a click on the floor, points the selected light at that sp
   expect(rounded(aim.anchor, 0)).toEqual(spot)
   const [after] = await lightsOf(page, venueId)
   expect([after.values.pan, after.values.tilt]).not.toEqual([before.values.pan, before.values.tilt])
+  // the edit left the clustered lights in their container: one that is also on a mesh lights it twice
+  const strays = await page.evaluate(() => {
+    const { lights, meshes } = (window as unknown as DevWindow).__scene
+    return meshes.filter((mesh) => mesh.lightSources.some((light) => !lights.includes(light))).map((mesh) => mesh.name)
+  })
+  expect(strays).toEqual([])
 })
 
 test('placing: the light chosen in the picker stands where the floor is clicked', async ({ page }) => {

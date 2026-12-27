@@ -43,7 +43,8 @@ export interface DevWindow {
     activeCamera: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number }; fov: number }
     clipPlane: unknown
     getTransformMatrix(): { m: ArrayLike<number> }
-    meshes: { name: string; position: { x: number; y: number; z: number }; scaling: { x: number }; isEnabled(): boolean }[]
+    lights: unknown[]
+    meshes: { name: string; lightSources: unknown[]; position: { x: number; y: number; z: number }; scaling: { x: number }; isEnabled(): boolean }[]
   }
   __gizmo: {
     positionGizmoEnabled: boolean
