@@ -56,7 +56,7 @@ export function planPose(fit: PlanFit, yaw: number): CameraState {
  */
 export class RiderPlanView {
   private fit: (PlanFit & { yaw: number }) | null = null
-  private saved: { pose: CameraState; fov: number; maxZ: number } | null = null
+  private saved: { pose: CameraState; maxZ: number } | null = null
 
   constructor(
     private readonly walk: ViewerCamera,
@@ -78,8 +78,8 @@ export class RiderPlanView {
     // look along an axis of the venue: the nearest quarter turn to where the camera looks now
     const yaw = Math.round(camera.rotation.y / (Math.PI / 2)) * (Math.PI / 2)
     this.fit = { ...fitPlan(bounds, floorY, view), yaw }
-    this.saved = { pose: this.walk.state(), fov: camera.fov, maxZ: camera.maxZ }
-    camera.fov = PLAN_FOV
+    this.saved = { pose: this.walk.state(), maxZ: camera.maxZ }
+    this.walk.holdFov(PLAN_FOV)
     camera.maxZ = Math.max(camera.maxZ, this.fit.height + (bounds.max.y - bounds.min.y) + 50)
     this.model.cutAbove(floorY + PLAN_CUT)
     this.walk.setRemembering(false) // a passing look, not where the camera should start next time
@@ -104,7 +104,7 @@ export class RiderPlanView {
     this.model.setClutterHidden(false, this.fit.floorY)
     this.model.cutAbove(null)
     const camera = this.walk.camera
-    camera.fov = this.saved.fov
+    this.walk.holdFov(null)
     camera.maxZ = this.saved.maxZ
     this.walk.goTo(this.saved.pose)
     this.walk.setRemembering(true)

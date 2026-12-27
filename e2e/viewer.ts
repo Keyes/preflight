@@ -40,7 +40,7 @@ export async function openDemoClub(page: Page): Promise<string> {
 /** What Viewer.vue puts on `window` in development, as far as the tests use it (`window as unknown as DevWindow`). */
 export interface DevWindow {
   __scene: {
-    activeCamera: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number } }
+    activeCamera: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number }; fov: number }
     clipPlane: unknown
     getTransformMatrix(): { m: ArrayLike<number> }
     meshes: { name: string; position: { x: number; y: number; z: number }; scaling: { x: number }; isEnabled(): boolean }[]
@@ -81,7 +81,11 @@ export function setStoreState(page: Page, id: string, values: Record<string, unk
 /** A venue as the server has it: what has been saved. */
 export async function venueOnServer(page: Page, venueId: string) {
   const response = await page.request.get(`/api/venues/${venueId}`)
-  return (await response.json()) as { fixtures?: unknown[]; hiddenTags?: string[] }
+  return (await response.json()) as {
+    fixtures?: unknown[]
+    hiddenTags?: string[]
+    views?: { name: string; position: Vec3; rotation: Vec3; focalLength?: number; focus?: number }[]
+  }
 }
 
 /** The lights of a venue as the app holds them. */

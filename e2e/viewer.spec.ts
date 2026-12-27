@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test, type Page } from '@playwright/test'
 import {
   cameraAtRest,
   cameraPosition,
@@ -42,6 +42,85 @@ test('the camera starts at saved view 1, and the view buttons and number keys mo
   await page.waitForTimeout(700) // the pose is written half a second after the camera stops
   await page.reload()
   await expect.poll(async () => rounded(await cameraPosition(page))).toEqual(left)
+})
+
+/** Types a value into a field of the camera panel. */
+async function type(page: Page, label: string, value: string) {
+  await page.getByLabel(label, { exact: true }).fill(value)
+  await page.keyboard.press('Enter')
+}
+
+test('a saved camera is set in its panel: height over what is below it, rotation and zoom, each saved at once', async ({ page }) => {
+  const camera = async () => (await venueOnServer(page, venueId)).views!.find((v) => v.name === 'From the stage')!
+  await page.keyboard.press('3') // "From the stage"
+  await expect(page.getByText('above “Stage”')).toBeVisible() // the stage is 1 m high
+  await type(page, 'Height above the surface below', '20cm')
+  await expect.poll(async () => rounded(await cameraPosition(page), 2)).toEqual([0, 1.2, -6.6])
+  await type(page, 'Height above the surface below', '1.5m')
+  await type(page, 'Rotation in degrees', '45')
+  await type(page, 'Focal length in millimeters', '50')
+  await expect.poll(async () => rounded((await camera()).position, 2)).toEqual([0, 2.5, -6.6])
+  await expect.poll(async () => rounded([(await camera()).rotation[2], (await camera()).focalLength!], 2)).toEqual([-0.79, 50])
+
+  // with the stage switched off, the camera is measured from what is under it
+  await page.getByRole('tab', { name: /Scene/ }).click()
+  await page.getByRole('button', { name: 'Hide Stage' }).click()
+  await expect(page.getByText('above “Floor”')).toBeVisible()
+  await expect(page.getByLabel('Height above the surface below')).toHaveValue('2.50')
+})
+
+test('a saved camera is focused on what is clicked, and everything is sharp again when that is turned off', async ({ page }) => {
+  const focus = async () => (await venueOnServer(page, venueId)).views![2].focus
+  await page.keyboard.press('3') // "From the stage"
+  await cameraAtRest(page)
+  await page.getByRole('button', { name: 'Click to focus' }).click()
+  await expect(page.getByText('Click what should be sharp.')).toBeVisible()
+  await clickAt(page, [0, 0, 8])
+  await expect.poll(async () => (await focus()) ?? 0).toBeGreaterThan(5) // the room is 14 m long from here, the crowd nearer
+  await page.getByRole('button', { name: 'Turn off' }).click()
+  await expect.poll(focus).toBeUndefined()
+})
+
+test('flying away from a saved camera changes nothing until it is updated, and leaving it levels the view', async ({ page }) => {
+  const saved = async () => rounded((await venueOnServer(page, venueId)).views![1].position)
+  const view = () =>
+    page.evaluate(() => {
+      const { rotation, fov } = (window as unknown as DevWindow).__scene.activeCamera
+      return { roll: Math.round(rotation.z * 100) / 100 || 0, fov: Math.round((fov * 180) / Math.PI) }
+    })
+  await page.keyboard.press('2') // "Front row"
+  await cameraAtRest(page)
+  const before = rounded(await cameraPosition(page))
+  await type(page, 'Rotation in degrees', '90')
+  await expect.poll(async () => (await view()).roll).toBe(-1.57)
+
+  const box = (await page.locator('.picture').boundingBox())!
+  expect(box.width / box.height).toBeCloseTo(16 / 9, 1)
+
+  await page.locator('canvas').focus()
+  await page.keyboard.down('w')
+  await expect(page.getByText('You moved away from this camera')).toBeVisible()
+  await page.keyboard.up('w')
+  await cameraAtRest(page)
+  expect(rounded(await cameraPosition(page))).not.toEqual(before)
+  expect(await saved()).toEqual(before)
+  await page.getByRole('button', { name: 'Go back' }).click()
+  await expect.poll(async () => rounded(await cameraPosition(page))).toEqual(before)
+  await cameraAtRest(page)
+  expect((await view()).roll).toBe(-1.57) // the flight kept the rotation
+
+  await page.locator('canvas').focus()
+  await page.keyboard.down('w')
+  await expect(page.getByText('You moved away from this camera')).toBeVisible()
+  await page.keyboard.up('w')
+  await cameraAtRest(page)
+  const there = rounded(await cameraPosition(page))
+  await page.getByRole('button', { name: 'Update camera' }).click()
+  await expect.poll(saved).toEqual(there)
+
+  await page.keyboard.press('Escape')
+  await expect(page.locator('.picture')).toBeHidden()
+  await expect.poll(view).toEqual({ roll: 0, fov: 60 })
 })
 
 test('a light selected in the list gets the gizmo, G and R switch it between moving and turning, and several share one', async ({ page }) => {

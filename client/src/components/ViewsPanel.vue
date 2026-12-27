@@ -1,34 +1,31 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import type { CameraView } from '@preflight/shared'
-import { useViewer } from '../stores/viewer'
+import { useCameras } from '../stores/cameras'
+import { useRig } from '../stores/rig'
 import { useVenues } from '../stores/venues'
 import ContextMenu from './ContextMenu.vue'
 import type { MenuItem } from './contextMenu'
 import SidebarSection from './SidebarSection.vue'
 
 const store = useVenues()
-const viewer = useViewer()
+const cameras = useCameras()
+const rig = useRig()
 
 const menu = ref<{ x: number; y: number; id: string } | null>(null)
 const renamingId = ref<string | null>(null)
 const renameText = ref('')
 const renameInput = ref<HTMLInputElement[]>()
 
-function newId() {
-  return crypto.randomUUID()
-}
-
 function saveCurrent() {
-  const state = viewer.api?.getState()
-  if (!state) return
-  const view: CameraView = { id: newId(), name: `View ${store.currentViews.length + 1}`, ...state }
-  store.setViews([...store.currentViews, view])
-  void startRename(view)
+  const view = cameras.add()
+  if (view) void startRename(view)
 }
 
-function jump(view: CameraView) {
-  viewer.api?.goTo({ position: view.position, rotation: view.rotation })
+/** A click here is about the camera, so its panel takes the place of a selected light's (the number keys leave the selection). */
+function open(view: CameraView) {
+  rig.select(null)
+  cameras.open(view.id)
 }
 
 function openMenu(event: MouseEvent, id: string) {
@@ -41,8 +38,8 @@ function menuItems(id: string): MenuItem[] {
   if (!view) return []
   return [
     { label: 'Rename', action: () => void startRename(view) },
-    { label: 'Update to current camera', action: () => updateToCurrent(id) },
-    { label: 'Delete', danger: true, action: () => remove(id) },
+    { label: 'Update to the current view', action: () => cameras.update(id) },
+    { label: 'Delete', danger: true, action: () => cameras.remove(id) },
   ]
 }
 
@@ -63,23 +60,14 @@ function commitRename() {
   if (!view || !name || name === view.name) return
   store.setViews(store.currentViews.map((v) => (v.id === id ? { ...v, name } : v)))
 }
-
-function updateToCurrent(id: string) {
-  const state = viewer.api?.getState()
-  if (state) store.setViews(store.currentViews.map((v) => (v.id === id ? { ...v, ...state } : v)))
-}
-
-function remove(id: string) {
-  store.setViews(store.currentViews.filter((v) => v.id !== id))
-}
 </script>
 
 <template>
   <SidebarSection
     v-if="store.current?.status === 'ready'"
     id="views"
-    title="Views"
-    tip="Fly to a spot and save it with “+ Save current” to come back to it later. The number keys 1 to 9 jump to the first nine views. Right-click a view for more."
+    title="Cameras"
+    tip="Fly to a spot and save it with “+ Save current”. A click on a camera looks through it, and the panel on the right sets its height, rotation, zoom and focus. The number keys 1 to 9 open the first nine. Right-click a camera for more."
     :count="store.currentViews.length || undefined"
   >
     <template #actions><button class="link" @click="saveCurrent">+ Save current</button></template>
@@ -97,7 +85,7 @@ function remove(id: string) {
           @keydown.esc.prevent="renamingId = null"
           @blur="commitRename"
         />
-        <button v-else @click="jump(view)">
+        <button v-else :class="{ on: view.id === cameras.activeId }" :aria-pressed="view.id === cameras.activeId" @click="open(view)">
           <span class="name">{{ view.name }}</span>
           <kbd v-if="i < 9">{{ i + 1 }}</kbd>
         </button>
@@ -142,6 +130,10 @@ li > button {
 }
 li > button:hover {
   background: var(--surface);
+}
+li > button.on {
+  color: var(--text-bright);
+  background: var(--selected);
 }
 .name {
   overflow: hidden;

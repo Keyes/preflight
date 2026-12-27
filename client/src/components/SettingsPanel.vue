@@ -75,7 +75,11 @@ onBeforeUnmount(() => window.removeEventListener('pointerdown', onPointerDown))
     <div v-if="open" class="panel" role="dialog" aria-label="Settings">
       <p class="scope-note">Kept in this browser, except values marked <span class="scope">venue</span>, which are saved with the venue.</p>
 
-      <SidebarSection id="settings.camera" title="Camera" tip="Vertical angle. Wider shows more of the room; narrower looks more like a long lens.">
+      <SidebarSection
+        id="settings.camera"
+        title="Camera"
+        tip="Vertical angle while you fly around. Wider shows more of the room; narrower looks more like a long lens. A saved camera has a zoom of its own."
+      >
         <label class="row">
           <span class="label">
             Field of view

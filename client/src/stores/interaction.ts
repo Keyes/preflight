@@ -11,6 +11,8 @@ export type ClickMode =
   | { kind: 'place'; choice: { profileId: string; mode?: string } }
   /** sets the point the selected lights aim at */
   | { kind: 'aim' }
+  /** says what is sharp in the saved camera looked through */
+  | { kind: 'focus' }
   /** a corner of a new crowd zone: the first, or the opposite one once `first` is set (a point on a surface, meters) */
   | { kind: 'zone'; first: [number, number, number] | null }
   /** the point the people in a zone face */
