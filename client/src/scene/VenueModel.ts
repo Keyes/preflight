@@ -15,12 +15,15 @@ import {
   type Scene,
 } from '@babylonjs/core'
 import '@babylonjs/loaders/glTF'
+import type { Ground } from '../domain/camera'
 import { clutterCut, triangleIndices } from './planClutter'
 import type { Bounds } from './ViewerCamera'
 
 /** Anisotropic filtering level for venue textures (the GPU's own limit applies if it is lower). */
 const MAX_ANISOTROPY = 16
 const TAG_PREFIX = 'tag:'
+/** How far a camera looks down and up for a surface, meters. */
+const SIGHT = 1000
 
 /** The tag a model mesh belongs to (a node with several materials loads as meshes named "<node>_primitive<n>"), or null. */
 function tagOf(mesh: AbstractMesh): string | null {
@@ -215,6 +218,15 @@ export class VenueModel {
     return this.firstHit(new Vector3(x, y, z), Vector3.Down(), distance)
   }
 
+  /** What is straight below and above a point, among the parts that are shown; null when nothing is below. */
+  groundAt([x, y, z]: readonly [number, number, number]): Ground | null {
+    const from = new Vector3(x, y, z)
+    const below = this.hitAlong(from, Vector3.Down(), SIGHT, true)
+    if (!below?.pickedPoint) return null
+    const part = [...this.parts].find(([, nodes]) => nodes.some((node) => node === below.pickedMesh || below.pickedMesh!.isDescendantOf(node)))
+    return { y: below.pickedPoint.y, part: part?.[0] ?? null, ceiling: this.hitAlong(from, Vector3.Up(), SIGHT, true)?.pickedPoint?.y ?? null }
+  }
+
   // --- the plan view's cut ---------------------------------------------------------------------
 
   /** Cuts the model away above `height` (as an architect's plan does), in the picture and for picking; null puts it back. */
@@ -262,8 +274,13 @@ export class VenueModel {
   }
 
   private firstHit(from: Vector3, direction: Vector3, distance: number): number | null {
+    return this.hitAlong(from, direction, distance)?.pickedPoint?.y ?? null
+  }
+
+  /** The first surface of the model met along a ray; with `shownOnly`, parts that are switched off are passed through. */
+  private hitAlong(from: Vector3, direction: Vector3, distance: number, shownOnly = false): PickingInfo | null {
     const meshes = new Set(this.meshes)
-    const hit = this.scene.pickWithRay(new Ray(from, direction, distance), (m) => meshes.has(m))
-    return hit?.hit && hit.pickedPoint ? hit.pickedPoint.y : null
+    const hit = this.scene.pickWithRay(new Ray(from, direction, distance), (m) => meshes.has(m) && (!shownOnly || m.isEnabled()))
+    return hit?.hit ? hit : null
   }
 }

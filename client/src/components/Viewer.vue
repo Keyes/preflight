@@ -3,7 +3,8 @@
 // outlines, rider plan view and markers, plus FixtureRig and Crowd); this component makes them, passes store state to
 // them in watchers, turns their callbacks and the clicks in the view into store actions, and disposes them.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { Color4, Engine, PointerEventTypes, Scene, Texture, Vector3, type DepthRenderer, type PointerInfo } from '@babylonjs/core'
+import { Color4, Engine, FromHalfFloat, PointerEventTypes, Scene, Texture, Vector3, type DepthRenderer, type PointerInfo } from '@babylonjs/core'
+import { fovLens } from '../domain/camera'
 import { crowdAbsorbers } from '../domain/crowdModel'
 import { MAX_REGULAR_LIGHTS } from '../domain/limits'
 import { CAMERA_KEYS } from '../input/keymap'
@@ -21,6 +22,7 @@ import { mountOnSurface, VenueModel } from '../scene/VenueModel'
 import { insidePose, overviewPose, ViewerCamera, type Bounds } from '../scene/ViewerCamera'
 import { ZoneOutlines } from '../scene/ZoneOutlines'
 import { useViewer } from '../stores/viewer'
+import { useCameras } from '../stores/cameras'
 import { useCatalog } from '../stores/catalog'
 import { useCrowd } from '../stores/crowd'
 import { useInteraction } from '../stores/interaction'
@@ -42,6 +44,7 @@ const CLUSTERED_MAX_LIGHTS = 4 + MAX_REGULAR_LIGHTS
 
 const viewer = useViewer()
 const settings = useSettings()
+const cameras = useCameras()
 const catalog = useCatalog()
 const stats = useStats()
 const rig = useRig()
@@ -59,6 +62,7 @@ let scene: Scene | undefined
 let quality: QualityGovernor | undefined
 let walkCamera: ViewerCamera | undefined
 let look: Look | undefined
+let depth: DepthRenderer | undefined
 let model: VenueModel | undefined
 let fixtureRig: FixtureRig | undefined
 let crowdScene: CrowdScene | undefined
@@ -75,9 +79,14 @@ let resizeObserver: ResizeObserver | undefined
 onMounted(() => {
   const view = canvas.value!
   engine = new Engine(view, true, { preserveDrawingBuffer: true })
+  // Babylon gives every light a uniform block of its own, and a surface with all its lights needs more blocks than many
+  // graphics drivers allow (14 is common), so its shader does not compile. Plain uniforms have room for them. Babylon does
+  // this by itself in Chrome on a Mac, so without this line the problem only shows on Windows and Linux.
+  engine.disableUniformBuffers = true
   scene = new Scene(engine)
   scene.clearColor = new Color4(0.02, 0.02, 0.03, 1)
   walkCamera = new ViewerCamera(scene, view, CAMERA_KEYS, settings.fov)
+  walkCamera.onMove = (state) => cameras.onMove(state)
   const camera = walkCamera.camera
   quality = new QualityGovernor(engine, scene, camera)
   quality.setRestFraction(settings.renderRest)
@@ -85,7 +94,7 @@ onMounted(() => {
   quality.setMovingFloor(settings.renderMoving)
   look = new Look(scene, camera, settings)
   model = new VenueModel(scene, camera)
-  const depth = makeLights(scene, engine, camera)
+  depth = makeLights(scene, engine, camera)
   selection = new SelectionGizmo(scene, {
     rootOf: (id) => fixtureRig?.rootOf(id),
     onMoved: (lights) => {
@@ -126,13 +135,15 @@ onMounted(() => {
   // what the rest of the app asks of the view
   viewer.api = {
     getState: () => walkCamera!.state(),
-    goTo: (state) => walkCamera?.goTo(state),
+    goTo: (state, animate) => walkCamera?.goTo(state, animate),
     overview: () => {
       if (model?.bounds) walkCamera?.goTo(overviewPose(model.bounds))
     },
     inside: () => {
       if (model?.bounds) walkCamera?.goTo(insidePose(model.bounds, floorUnderMiddle(model.bounds)))
     },
+    freeLens: () => fovLens(shotFov((settings.fov * Math.PI) / 180, canvas.value!)),
+    groundAt: (point) => model?.groundAt(point) ?? null,
     planShot: (scale) => planShot(engine!, canvas.value!, scale),
     screenshot,
     ceilingAt: (x, z) => model?.surfaceAbove(x, 0.3, z, 40) ?? null,
@@ -194,6 +205,7 @@ function makeLights(scene: Scene, engine: Engine, camera: ViewerCamera['camera']
 function onResize() {
   quality?.refresh() // the pixel ratio may have changed (window moved to another screen)
   engine?.resize()
+  walkCamera?.fitFov() // a saved camera's picture stays the same in any shape of view
 }
 
 /** Shift moves the camera faster and snaps rotation. */
@@ -277,6 +289,7 @@ function clearVenue() {
 function applyHiddenParts() {
   model?.setHiddenParts(new Set(venues.current?.hiddenTags ?? []))
   fixtureRig?.markShadowsDirty()
+  cameras.measure() // what a camera stands on may have come or gone
 }
 
 /** The floor under the middle of the venue: met going down from mid-height, else the bottom of the model. */
@@ -300,6 +313,8 @@ function onPointer(info: PointerInfo) {
       return placeFixture()
     case 'aim':
       return aimAtPointer()
+    case 'focus':
+      return void focusAtPointer()
     case 'zone':
       return zoneClick(mode.first)
     case 'facing':
@@ -328,6 +343,18 @@ function placeFixture() {
 function aimAtPointer() {
   const point = model?.pointUnderPointer()
   if (point) rig.aimAt(point.asArray())
+}
+
+/** Focuses the saved camera on what is under the pointer: the room, a light or a person, whatever the depth pass has there. */
+async function focusAtPointer() {
+  const map = depth?.getDepthMap()
+  if (!map || !scene || !canvas.value) return
+  const { width, height } = map.getSize()
+  const x = Math.floor((scene.pointerX / canvas.value.clientWidth) * width)
+  const y = height - 1 - Math.floor((scene.pointerY / canvas.value.clientHeight) * height) // rows go up from the bottom
+  const pixel = await map.readPixels(0, 0, null, true, false, x, y, 1, 1)
+  const distance = pixel instanceof Uint16Array ? FromHalfFloat(pixel[0]) : (pixel as Float32Array | null)?.[0]
+  if (distance) cameras.focusAt(distance) // 0 is where nothing is
 }
 
 /** A click while a crowd zone is being drawn: the first corner on a surface, then the opposite one at the same height. */
@@ -366,9 +393,9 @@ function riderMarkerClick(add: boolean): boolean {
   return false
 }
 
-/** The crosshair on the surface shows in every click mode but placing, which has only the crosshair pointer. */
+/** The crosshair on the surface shows in every click mode but placing and focusing, which have only the crosshair pointer. */
 function showsAimCursor() {
-  return !!interaction.mode && interaction.mode.kind !== 'place'
+  return !!interaction.mode && !interaction.is('place') && !interaction.is('focus')
 }
 
 function updateAimCursor() {
@@ -400,6 +427,7 @@ watch(
   (on) => {
     if (!planView) return
     if (on && !planView.active) {
+      cameras.leave() // the plan is seen with a lens of its own, all of it sharp
       if (!planView.enter(viewport(), riderStore.hideClutter)) return
       fixtureRig?.setHidden(true)
       crowdScene?.setHidden(true)
@@ -448,9 +476,9 @@ async function screenshot(scale: number) {
   fixtureRig.setStrobeHold(true) // a picture shows strobing lights lit, not caught between flashes
   crowdScene?.setHold(true) // and the crowd standing still
   quality?.pause()
+  const restoreLook = await look.forPicture(size.width)
   const fov = camera.fov
   camera.fov = shotFov(fov, canvas.value!)
-  const restoreLook = look.forPicture(size.width * size.height)
   try {
     return { blob: await captureCanvas(engine, canvas.value!, size), ...size }
   } finally {
@@ -517,6 +545,16 @@ watch(showsAimCursor, (on) => (on ? updateAimCursor() : aimCursor?.hide()))
 watch(
   () => (rig.aimActive ? rig.aim.anchor : null),
   (point) => aimCursor?.setAimPoint(point),
+)
+
+// the saved camera looked through
+watch(
+  () => [cameras.setup?.focalLength ?? null, cameras.setup?.focus ?? null] as const,
+  ([focalLength, distance]) => {
+    quality?.touch()
+    walkCamera?.setLens(focalLength)
+    look?.setFocus(focalLength && distance ? { focalLength, distance } : null)
+  },
 )
 
 // the crowd

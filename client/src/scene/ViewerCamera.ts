@@ -1,4 +1,6 @@
-import { UniversalCamera, Vector3, type Observer, type Scene } from '@babylonjs/core'
+import { UniversalCamera, Vector3, type FreeCameraMouseInput, type Observer, type Scene } from '@babylonjs/core'
+import { lensFov } from '../domain/camera'
+import { viewFov } from './screenshot'
 
 /** Where the camera is and where it looks: position in meters, Babylon's rotation in radians (pitch, yaw, roll). */
 export interface CameraState {
@@ -50,6 +52,16 @@ export function insidePose(bounds: Bounds, floorY: number): CameraState {
   return { position: [center.x, floorY + EYE_HEIGHT, center.z], rotation: [0, 0, 0] }
 }
 
+/** The same place and direction with the horizon level. */
+export const levelPose = ({ position, rotation }: CameraState): CameraState => ({ position, rotation: [rotation[0], rotation[1], 0] })
+
+/** How far a drag of (dx, dy) on the screen turns the camera right and down, when it is rolled by `roll` (Babylon's, radians). */
+export function turnForDrag(dx: number, dy: number, roll: number): [right: number, down: number] {
+  const cos = Math.cos(roll)
+  const sin = Math.sin(roll)
+  return [dx * cos + dy * sin, dy * cos - dx * sin]
+}
+
 const poseKey = (venueId: string) => `preflight.camera.${venueId}`
 
 function loadPose(venueId: string): CameraState | undefined {
@@ -74,7 +86,8 @@ function savePose(venueId: string, state: CameraState) {
 /**
  * The camera you walk through the venue with: the movement keys and the arrows move it, Q and E lower and raise it, Shift
  * makes it faster and dragging turns it. It jumps to a pose with a short ease, which any click or key in the view stops.
- * It remembers, for each venue, where it was, so a venue opens where it was left.
+ * It remembers, for each venue, where it was, so a venue opens where it was left. Its field of view is the one set for
+ * flying around, or that of a saved camera's lens while one is on.
  */
 export class ViewerCamera {
   readonly camera: UniversalCamera
@@ -85,6 +98,15 @@ export class ViewerCamera {
   private remembering = true
   private poseTimer: ReturnType<typeof setTimeout> | undefined
   private lastPose = ''
+  /** vertical field of view while no lens is on, radians */
+  private freeFov: number
+  /** a saved camera's focal length, mm */
+  private lens: number | null = null
+  /** what the plan view needs, whatever else is set */
+  private fixedFov: number | null = null
+
+  /** Called with the pose when the camera has moved or turned; for a jump, once it has arrived. */
+  onMove: ((state: CameraState) => void) | null = null
 
   constructor(
     private readonly scene: Scene,
@@ -93,7 +115,7 @@ export class ViewerCamera {
     fovDegrees: number,
   ) {
     const camera = new UniversalCamera('cam', new Vector3(0, EYE_HEIGHT, -8), scene)
-    camera.fov = (fovDegrees * Math.PI) / 180
+    this.freeFov = camera.fov = (fovDegrees * Math.PI) / 180
     camera.minZ = 0.05
     camera.maxZ = 500
     camera.speed = WALK_SPEED
@@ -107,6 +129,12 @@ export class ViewerCamera {
     camera.keysDownward = [...keys.down]
     camera.attachControl(canvas, true)
     this.camera = camera
+    // A drag turns the camera along the screen, also when it is rolled: Babylon turns it as if it were level.
+    ;(camera.inputs.attached.mouse as FreeCameraMouseInput).onPointerMovedObservable.add(({ offsetX, offsetY }) => {
+      const [right, down] = turnForDrag(offsetX, offsetY, camera.rotation.z)
+      camera.cameraRotation.y += (right - offsetX) / camera.angularSensibility
+      camera.cameraRotation.x += (down - offsetY) / camera.angularSensibility
+    })
     // Any manual input stops a running jump.
     canvas.addEventListener('pointerdown', this.stopJump)
     canvas.addEventListener('keydown', this.stopJump)
@@ -122,6 +150,8 @@ export class ViewerCamera {
   goTo(state: CameraState, animate = true) {
     this.stopJump()
     const camera = this.camera
+    camera.cameraDirection.setAll(0) // no gliding on from the flight before
+    camera.cameraRotation.setAll(0)
     const toPos = Vector3.FromArray(state.position)
     const toRot = Vector3.FromArray(state.rotation)
     if (!animate) {
@@ -131,24 +161,47 @@ export class ViewerCamera {
     }
     const fromPos = camera.position.clone()
     const fromRot = camera.rotation.clone()
+    const fromFov = camera.fov
     const dYaw = Math.atan2(Math.sin(toRot.y - fromRot.y), Math.cos(toRot.y - fromRot.y))
     const start = performance.now()
     this.jump = this.scene.onBeforeRenderObservable.add(() => {
       const t = Math.min(1, (performance.now() - start) / JUMP_MS)
       const k = easeInOut(t)
       camera.position.copyFrom(Vector3.Lerp(fromPos, toPos, k))
-      camera.rotation.set(fromRot.x + (toRot.x - fromRot.x) * k, fromRot.y + dYaw * k, 0)
+      camera.rotation.set(fromRot.x + (toRot.x - fromRot.x) * k, fromRot.y + dYaw * k, fromRot.z + (toRot.z - fromRot.z) * k)
+      camera.fov = fromFov + (this.fov() - fromFov) * k
       if (t >= 1) this.stopJump()
     })
   }
 
   readonly stopJump = () => {
-    if (this.jump) this.scene.onBeforeRenderObservable.remove(this.jump)
+    if (!this.jump) return
+    this.scene.onBeforeRenderObservable.remove(this.jump)
     this.jump = null
+    this.fitFov()
   }
 
+  /** The vertical field of view for flying around. */
   setFov(degrees: number) {
-    this.camera.fov = (degrees * Math.PI) / 180
+    this.freeFov = (degrees * Math.PI) / 180
+    this.fitFov()
+  }
+
+  /** Looks through a lens of this focal length (mm), or through none; a jump that is under way zooms along with it. */
+  setLens(focalLength: number | null) {
+    this.lens = focalLength
+    this.fitFov()
+  }
+
+  /** Holds the field of view (radians) whatever is set, until it is given null. */
+  holdFov(fov: number | null) {
+    this.fixedFov = fov
+    this.fitFov()
+  }
+
+  /** Sets the camera's field of view from the above and the shape of the view: call it when that changes. */
+  fitFov() {
+    if (!this.jump) this.camera.fov = this.fov()
   }
 
   /** Shift held: moves several times as fast. */
@@ -156,10 +209,10 @@ export class ViewerCamera {
     this.camera.speed = WALK_SPEED * (on ? FAST_FACTOR : 1)
   }
 
-  /** A venue is on screen: the camera goes where it was left in it, else to `fallback`, and remembers its moves for it. */
+  /** A venue is on screen: the camera goes where it was left in it, else to `fallback`, level, and remembers its moves for it. */
   showVenue(venueId: string, fallback: CameraState | undefined) {
     const start = loadPose(venueId) ?? fallback
-    if (start) this.goTo(start, false)
+    if (start) this.goTo(levelPose(start), false)
     this.venueId = venueId
     this.lastPose = ''
   }
@@ -192,13 +245,20 @@ export class ViewerCamera {
     this.camera.dispose()
   }
 
-  /** Saves the pose shortly after it stops changing, under the venue on screen. */
+  /** The field of view in force. A lens says what the 16:9 picture shows, and the view shows that or more. */
+  private fov(): number {
+    if (this.fixedFov !== null) return this.fixedFov
+    return this.lens === null ? this.freeFov : viewFov(lensFov(this.lens), this.canvas)
+  }
+
+  /** Reports a new pose, and saves it shortly after it stops changing, under the venue on screen. */
   private trackPose() {
-    if (!this.venueId || !this.remembering) return
+    if (!this.venueId || !this.remembering || this.jump) return
     const state = this.state()
     const key = [...state.position, ...state.rotation].map((n) => n.toFixed(3)).join(',')
     if (key === this.lastPose) return
     this.lastPose = key
+    this.onMove?.(state)
     const id = this.venueId
     clearTimeout(this.poseTimer)
     this.poseTimer = setTimeout(() => savePose(id, state), REMEMBER_AFTER_MS)

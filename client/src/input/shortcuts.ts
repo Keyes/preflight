@@ -1,5 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue'
-import { useViewer } from '../stores/viewer'
+import { useCameras } from '../stores/cameras'
 import { useCrowd } from '../stores/crowd'
 import { useInteraction } from '../stores/interaction'
 import { useLayout } from '../stores/layout'
@@ -19,19 +19,20 @@ export function useShortcuts() {
   const settings = useSettings()
   const interaction = useInteraction()
   const venues = useVenues()
-  const viewer = useViewer()
+  const cameras = useCameras()
 
   const run: Record<Command, (event: KeyboardEvent) => void> = {
     view(event) {
       const view = venues.currentViews[Number(event.key) - 1]
-      if (view) viewer.api?.goTo({ position: view.position, rotation: view.rotation })
+      if (view) cameras.open(view.id)
     },
     selectAll: () => rig.selectMany(rig.fixtures.map((f) => f.id)),
-    // The nearest thing first: an open popover, then what the next click does, then the selection.
+    // The nearest thing first: an open popover, then what the next click does, the selection, the camera looked through.
     escape() {
       if (layout.popover) layout.popover = null
       else if (interaction.mode) interaction.cancel()
-      else rig.select(null)
+      else if (rig.selectedIds.length) rig.select(null)
+      else cameras.leave()
     },
     move() {
       if (rig.selectedIds.length) rig.gizmoMode = 'move'
