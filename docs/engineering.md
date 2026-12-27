@@ -65,7 +65,7 @@ Formatting, unused code and anything the tools below catch are not review commen
 | Format | `npm run format` (fixes), `npm run format:check` | Prettier, configured in `.prettierrc.json` to the existing style: no semicolons, single quotes, lines up to 160 characters. |
 | Lint | `npm run lint` | ESLint with typescript-eslint and eslint-plugin-vue (`eslint.config.js`), including rules that need type information, such as unhandled promises. It also keeps the layers: an import from a layer above fails with a message saying which way it should go. |
 | Unused code | `npm run knip` | Unused files, dependencies, and exports that nothing outside their own file uses (`knip.json`). |
-| Types | `npm run typecheck -w shared`, `npm run typecheck -w server`, `npx tsc --noEmit -p e2e`, `npm run build -w client` | `tsc` and `vue-tsc` with the settings above. |
+| Types | `npm run typecheck -w shared`, `npm run typecheck -w server`, `npm run typecheck -w desktop`, `npx tsc --noEmit -p e2e`, `npm run build -w client` | `tsc` and `vue-tsc` with the settings above. |
 | Tests | `npm test -w shared`, `npm test -w server`, `npm test -w client` | The unit tests and the server's route tests. |
 | Browser | `npm run test:e2e` | The browser tests in a headless Chromium, one at a time (about two minutes). They start their own server and client on ports 3199 and 5199, with a scratch data folder; each test makes its own demo club. The first time, install the browser with `npx playwright install chromium`. |
 

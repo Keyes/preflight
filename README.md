@@ -85,6 +85,27 @@ The client runs on http://localhost:5173 and the server on port 3001. To use ano
 
 There is no login, so both only accept connections from the same machine by default. To reach pre(f)light from another device, start the client with `npm run dev -w client -- --host` (in place of `npm run dev`, with `npm run dev:server` alongside): the client then listens on your network and passes API calls to the server on the same machine. Only do that on a network you trust, since anyone who can reach it can change every venue. Set `HOST=0.0.0.0` only if something else must talk to the server directly. The server also refuses requests from other websites: a request must be addressed to this machine or an IP address, and come from the page it is sent to. If you open pre(f)light by a host name instead of an IP address (such as `studio-mac.local`), list that name in `PREFLIGHT_ALLOWED_HOSTS` (comma-separated) for the server, and in Vite's [`server.allowedHosts`](https://vite.dev/config/server-options#server-allowedhosts) for the client.
 
+### Without the development server
+
+The server also serves the client once that is built, so one process and one address are enough:
+
+```
+npm run build -w client
+npm run start -w server
+```
+
+Then open http://localhost:3001. Build the client again after you change or update it.
+
+### Desktop app (macOS and Windows)
+
+Released builds for macOS (Apple silicon) and Windows (x64, **a preview: not tried on a real PC yet**) are zips on the [releases page](https://github.com/Keyes/preflight/releases), with how to open them, since they are not signed. To update, quit the app and replace it with the new one: venues and settings are kept outside it.
+
+`npm run build -w desktop` builds pre(f)light as an app with its own window, for the kind of computer it is built on: `desktop/dist/preflight-darwin-arm64/preflight.app` on an Apple silicon Mac, `desktop\dist\preflight-win32-x64\preflight.exe` on Windows. It needs no Node or browser to run. Linux is not set up yet.
+
+- Its venues are in `~/Library/Application Support/preflight/venues/` (`%APPDATA%\preflight\venues\` on Windows), with its settings beside them, apart from those of the development server. To bring your own over, quit the app and copy the folders from `server/data/venues/` there.
+- It cannot convert SketchUp files, because the SDK's license does not allow including it. Upload glTF, or copy over a venue that was converted already.
+- It uses port 47321, on this machine only, and does not start when another program has that port.
+
 ### Tests
 
 ```
@@ -154,6 +175,7 @@ Trimble doesn't publish the SketchUp SDK for Linux, so the converter can't be bu
 - `server/`: Node with a REST API and a WebSocket (reserved for live DMX later). It stores venues, checks uploaded glTF models, runs the converter for SketchUp files and serves the fixture catalog. The rider import is in `server/src/rider/`.
 - `server/catalog/`: a snapshot of the fixture catalog from the [Open Fixture Library](https://open-fixture-library.org) (about 640 fixtures, with the library's MIT license next to it), plus `custom.json` for fixtures that aren't in the library yet. To refresh it: `npm run import-fixtures -w server -- --download` (clones only the library's `fixtures/` folder into a temp folder and rebuilds the catalog), or pass the path of an existing checkout instead of `--download`, then restart the server.
 - `shared/`: the types the client and the server exchange, and the plan-to-venue maths both use (the workspace `@preflight/shared`, plain TypeScript without a build step).
+- `desktop/`: the Electron app: a window around the same server and client, and the script that packages it.
 - `converter/`: the native SketchUp-to-GLB program (see [converter/README.md](converter/README.md)). Only needed for SketchUp files.
 - `samples/`: the demo club (`demo-club.glb` and `demo-club.json`), made by `npm run demo-venue -w server` from `server/src/tools/demoVenue.ts`. The model is original and covered by the project's license.
 - `docs/roadmap.md`: what is planned.

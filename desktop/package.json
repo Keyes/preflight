@@ -1,0 +1,20 @@
+{
+  "name": "desktop",
+  "private": true,
+  "license": "AGPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "build": "npm run build -w client && tsx src/build.ts",
+    "release": "tsx src/release.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@electron/packager": "^20.3.1",
+    "@playwright/test": "^1.64.1",
+    "@types/node": "^24.19.5",
+    "electron": "^45.8.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

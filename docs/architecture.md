@@ -2,7 +2,7 @@
 
 Status: describes the code as of November 2026. [Direction](#direction) is a plan; everything in it is built; what is still open is in [Known problems](#known-problems). Update this file when a change moves a boundary between the parts below, so it stays a map you can trust.
 
-pre(f)light is two programs: a browser client that draws the venue and lets you place and edit lights, and a small Node server that stores venues, converts models and reads tech riders. They talk over a JSON API under `/api`; in development Vite passes `/api` and `/ws` on to the server (`client/vite.config.ts`). The shape of what they exchange, and the maths both apply to it, are in a third package, `shared/`.
+pre(f)light is two programs: a browser client that draws the venue and lets you place and edit lights, and a small Node server that stores venues, converts models and reads tech riders. They talk over a JSON API under `/api`; in development Vite passes `/api` and `/ws` on to the server (`client/vite.config.ts`), otherwise the server serves the built client itself. The desktop app (`desktop/`) is an Electron window around the two: its main process starts the server on a port of its own and opens the client from it. The shape of what they exchange, and the maths both apply to it, are in a third package, `shared/`.
 
 ```mermaid
 flowchart TB
@@ -62,7 +62,7 @@ The `venues` store is the hub: it holds every venue record, and the `rig`, `crow
 
 | Module | What it does |
 |---|---|
-| `index.ts` | The entry: refuses requests from other sites (`origin.ts`), hands the rest to the route table, turns an `HttpError` into its status and message, and opens the WebSocket (reserved for live DMX). |
+| `index.ts` | The entry: refuses requests from other sites (`origin.ts`), hands `/api` to the route table and everything else to the built client (`routes/client.ts`), turns an `HttpError` into its status and message, and opens the WebSocket (reserved for live DMX). |
 | `router.ts` | The route table: `{ method, path, handler }` entries with `:name` parts in the path; 404 for an unknown path, 405 for a method a path does not take. |
 | `http.ts` | `HttpError`, `sendJson`, and `readBody`, which checks a JSON body against its schema from `shared/` and answers 400 with what does not fit and where. |
 | `upload.ts` | `receiveFile`: streams a raw upload to disk, hashing it and checking its size and first bytes as it arrives. Models and rider PDFs both use it. |
@@ -71,7 +71,7 @@ The `venues` store is the hub: it holds every venue record, and the `rig`, `crow
 | `rider/` | The tech rider pipeline. `patch.ts` reads the patch table from the PDF's text, `vision/` reads the plan page with a vision model behind the `VisionProvider` interface, `placement.ts` works out where and how a light drawn on the plan hangs, `mapping.ts` matches rider names to catalog fixtures, and `draft.ts` turns all of it into proposed lights. |
 | `tools/` | Command-line scripts (`npm run import-fixtures`, `demo-venue`, `read-rider` and others) that reuse the modules above. |
 
-Each venue is a folder `server/data/venues/<id>/` with `venue.json` (everything but the files), `model.glb`, `model.skp` for SketchUp uploads, and `rider.pdf` and `rider.json` once a rider is imported. New files are written next to the old ones and renamed over them only when they are complete, so a failed upload or conversion leaves the venue as it was.
+Each venue is a folder `server/data/venues/<id>/` with `venue.json` (everything but the files), `model.glb`, `model.skp` for SketchUp uploads, and `rider.pdf` and `rider.json` once a rider is imported. New files are written next to the old ones and renamed over them only when they are complete, so a failed upload or conversion leaves the venue as it was. The desktop app keeps the same folders in its own data folder (`VENUES_DIR`).
 
 ## Shared code
 
@@ -120,7 +120,7 @@ The rider import runs across both programs: the server reads the patch table fro
 
 What is still open, most noticeable first.
 
-1. **A change in the last half second before the page closes is lost.** The autosave sends it 500 ms after the change with an ordinary request, which a closing page cancels. `keepalive` requests, sent when the page hides, would carry it.
+1. **A change in the last half second before the page closes is lost.** The autosave sends it 500 ms after the change with an ordinary request, which a closing page cancels. `keepalive` requests, sent when the page hides, would carry it. The desktop app is not affected: its window stays open, hidden, until the save is through.
 2. **The plan view does not fit the venue beside the rider wizard in a small window.** It fits the venue into the part of the view the wizard leaves free, but counts that part at least half as wide as high, so in a narrow view part of the venue lies under the wizard or outside the view.
 3. **`noUncheckedIndexedAccess` is off.** It would find about 270 places, most of them array maths in `scene/planClutter.ts` and `scene/Crowd.ts` and the rider patch reader.
 
