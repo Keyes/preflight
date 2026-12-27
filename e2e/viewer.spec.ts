@@ -82,6 +82,7 @@ test('a saved camera is focused on what is clicked, and everything is sharp agai
 })
 
 test('flying away from a saved camera changes nothing until it is updated, and leaving it levels the view', async ({ page }) => {
+  test.setTimeout(180_000) // many steps, each drawn in software
   const saved = async () => rounded((await venueOnServer(page, venueId)).views![1].position)
   const view = () =>
     page.evaluate(() => {
