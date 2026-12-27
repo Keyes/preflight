@@ -726,8 +726,10 @@ export class FixtureRig {
   private applyLightSet(node: FixtureNode) {
     const spread = !node.shadow && node.extras.length > 0
     node.lit.intensity = node.lit.total / (spread ? node.extras.length + 1 : 1)
-    node.light.setEnabled(node.lit.lightOn)
-    for (const extra of node.extras) extra.setEnabled(node.lit.lightOn && spread)
+    // Not for lights in the clustered container (they go dark by their intensity, see applyGate): Babylon's setEnabled puts
+    // a light on every mesh, so each surface would be lit twice and its shader would grow by every light in the rig.
+    if (node.regular || !this.clustered) node.light.setEnabled(node.lit.lightOn)
+    if (!this.clustered) for (const extra of node.extras) extra.setEnabled(node.lit.lightOn && spread)
     this.applyGate(node)
   }
 
@@ -993,6 +995,7 @@ export class FixtureRig {
       this.clustered?.removeLight(node.light)
       node.light.falloffType = Light.FALLOFF_GLTF
       node.light.range = Number.MAX_VALUE
+      node.light.setEnabled(node.lit.lightOn)
     } else {
       node.light.falloffType = Light.FALLOFF_DEFAULT
       node.light.range = LIGHT_RANGE
@@ -1009,7 +1012,7 @@ export class FixtureRig {
     for (const fixture of fixtures) {
       if (wanted.size >= MAX_GOBO_LIGHTS) break
       const node = this.nodes.get(fixture.id)
-      if (node && node.goboPattern >= 0 && node.light.isEnabled()) wanted.add(fixture.id)
+      if (node && node.goboPattern >= 0 && node.lit.lightOn) wanted.add(fixture.id)
     }
     for (const [id, node] of this.nodes) {
       node.projected = wanted.has(id)

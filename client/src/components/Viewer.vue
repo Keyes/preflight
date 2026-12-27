@@ -75,6 +75,10 @@ let resizeObserver: ResizeObserver | undefined
 onMounted(() => {
   const view = canvas.value!
   engine = new Engine(view, true, { preserveDrawingBuffer: true })
+  // Babylon gives every light a uniform block of its own, and a surface with all its lights needs more blocks than many
+  // graphics drivers allow (14 is common), so its shader does not compile. Plain uniforms have room for them. Babylon does
+  // this by itself in Chrome on a Mac, so without this line the problem only shows on Windows and Linux.
+  engine.disableUniformBuffers = true
   scene = new Scene(engine)
   scene.clearColor = new Color4(0.02, 0.02, 0.03, 1)
   walkCamera = new ViewerCamera(scene, view, CAMERA_KEYS, settings.fov)
