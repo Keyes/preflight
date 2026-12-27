@@ -1,4 +1,5 @@
 import type { Engine } from '@babylonjs/core'
+import { SHOT_ASPECT } from '../domain/camera'
 
 /** Upper bound on pixels in one screenshot; a 4096 x 4096 target with MSAA is already hundreds of MB of GPU memory. */
 const MAX_PIXELS = 4096 * 4096
@@ -8,9 +9,6 @@ export interface ShotSize {
   width: number
   height: number
 }
-
-/** Screenshots always have this shape, whatever the shape of the window. */
-export const SHOT_ASPECT = 16 / 9
 
 /**
  * Size of a screenshot taken `scale` times larger than the view at the display's native pixel density. It is always
@@ -35,10 +33,19 @@ export function planShot(engine: Engine, canvas: HTMLCanvasElement, scale: numbe
  * The vertical field of view for a picture of the view. The picture is the middle 16:9 part of the view: a window wider
  * than that only loses its sides, but a narrower one must keep its width and lose top and bottom, so the field of view shrinks.
  */
-export function shotFov(fov: number, canvas: HTMLCanvasElement): number {
-  const viewAspect = canvas.clientWidth / Math.max(1, canvas.clientHeight)
-  return viewAspect < SHOT_ASPECT ? 2 * Math.atan((Math.tan(fov / 2) * viewAspect) / SHOT_ASPECT) : fov
+export function shotFov(fov: number, canvas: ViewSize): number {
+  return 2 * Math.atan(Math.tan(fov / 2) * shotShare(canvas))
 }
+
+/** The other way round: the view's vertical field of view for which its picture has this one. */
+export function viewFov(pictureFov: number, canvas: ViewSize): number {
+  return 2 * Math.atan(Math.tan(pictureFov / 2) / shotShare(canvas))
+}
+
+type ViewSize = Pick<HTMLCanvasElement, 'clientWidth' | 'clientHeight'>
+
+/** How much of the view's height the 16:9 picture takes: all of it, unless the view is narrower than that. */
+const shotShare = (canvas: ViewSize) => Math.min(1, canvas.clientWidth / Math.max(1, canvas.clientHeight) / SHOT_ASPECT) || 1
 
 /** Frames to let the engine render after resizing before copying: the resize itself, rebuilding the post-processing buffers, then a clean one. */
 const SETTLE_FRAMES = 3

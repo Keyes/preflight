@@ -15,6 +15,8 @@ const props = defineProps<{
   /** shown instead of a number when the selected lights differ */
   mixed?: boolean
   label: string
+  /** reads what is typed, in `unit` (left out: a plain number); NaN when it makes no sense */
+  parse?: (text: string) => number
 }>()
 const emit = defineEmits<{ (e: 'set', value: number): void }>()
 
@@ -29,7 +31,7 @@ watch([() => props.value, () => props.mixed], () => {
 function commit() {
   if (!editing.value) return // Esc already put the value back
   editing.value = false
-  const typed = Number(text.value.replace(',', '.'))
+  const typed = props.parse ? props.parse(text.value) : Number(text.value.replace(',', '.'))
   // Only a changed number sets the light, so clicking in and out leaves no empty undo step.
   if (text.value.trim() !== '' && text.value !== shown() && Number.isFinite(typed)) emit('set', Math.min(1, Math.max(0, props.fromUnit(typed))))
   text.value = shown() // what the light ended up with, after clamping to its range

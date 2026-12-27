@@ -24,7 +24,7 @@ const crowd = useCrowd()
 const tabs = computed<{ id: SidebarTab; label: string; count: number }[]>(() => [
   { id: 'lights', label: 'Lights', count: rig.fixtures.length },
   { id: 'scene', label: 'Scene', count: crowd.zones.length },
-  { id: 'views', label: 'Views', count: store.currentViews.length },
+  { id: 'views', label: 'Cameras', count: store.currentViews.length },
 ])
 
 /** Size of the model and anything about its scale or position that looks wrong. */

@@ -16,7 +16,7 @@ export function collectErrors(page: Page): string[] {
 
 /**
  * Makes a demo club through the API and opens the app on it, with its model loaded and the camera placed. These tests are
- * about clicks and keys, not the look: shadows, soft beams, bloom and animation are off and the view renders at half size,
+ * about clicks and keys, not the look: shadows, soft beams, bloom and animation are off and the view renders at quarter size,
  * which makes software rendering several times faster (the smoke test keeps the full look).
  */
 export async function openDemoClub(page: Page): Promise<string> {
@@ -25,7 +25,7 @@ export async function openDemoClub(page: Page): Promise<string> {
   const { id } = (await response.json()) as { id: string }
   await page.addInitScript((venueId) => {
     localStorage.setItem('preflight.currentVenue', venueId)
-    const cheap = { shadows: false, softBeams: false, bloom: 0, animate: false, renderRest: 0.5, renderMoving: 0.5 }
+    const cheap = { shadows: false, softBeams: false, bloom: 0, animate: false, renderRest: 0.25, renderMoving: 0.25 }
     localStorage.setItem('preflight.settings', JSON.stringify(cheap))
   }, id)
   const model = page.waitForResponse((res) => res.url().includes(`/api/venues/${id}/model.glb`) && res.ok())
@@ -40,7 +40,7 @@ export async function openDemoClub(page: Page): Promise<string> {
 /** What Viewer.vue puts on `window` in development, as far as the tests use it (`window as unknown as DevWindow`). */
 export interface DevWindow {
   __scene: {
-    activeCamera: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number } }
+    activeCamera: { position: { x: number; y: number; z: number }; rotation: { x: number; y: number; z: number }; fov: number }
     clipPlane: unknown
     getTransformMatrix(): { m: ArrayLike<number> }
     lights: unknown[]
@@ -82,7 +82,11 @@ export function setStoreState(page: Page, id: string, values: Record<string, unk
 /** A venue as the server has it: what has been saved. */
 export async function venueOnServer(page: Page, venueId: string) {
   const response = await page.request.get(`/api/venues/${venueId}`)
-  return (await response.json()) as { fixtures?: unknown[]; hiddenTags?: string[] }
+  return (await response.json()) as {
+    fixtures?: unknown[]
+    hiddenTags?: string[]
+    views?: { name: string; position: Vec3; rotation: Vec3; focalLength?: number; focus?: number }[]
+  }
 }
 
 /** The lights of a venue as the app holds them. */
@@ -127,14 +131,24 @@ export async function clickAt(page: Page, point: Vec3) {
   await page.mouse.click(x, y)
 }
 
-/** Waits until the camera stops moving (a jump to a view takes 0.7 s). */
+/**
+ * Waits until the camera stops moving (a jump to a view takes 0.7 s). Between two looks it lets three frames pass as well:
+ * in software rendering one frame can take longer than the wait, and a jump that has not begun would pass for rest. After
+ * a movement key the camera glides on for some 30 frames, which can take CI longer than the usual 30 s.
+ */
 export async function cameraAtRest(page: Page) {
   await expect
-    .poll(async () => {
-      const before = rounded(await cameraPosition(page), 3).join()
-      await page.waitForTimeout(150)
-      return rounded(await cameraPosition(page), 3).join() === before
-    })
+    .poll(
+      async () => {
+        const before = rounded(await cameraPosition(page), 3).join()
+        await page.waitForTimeout(150)
+        await page.evaluate(async () => {
+          for (let i = 0; i < 3; i++) await new Promise((resolve) => requestAnimationFrame(resolve))
+        })
+        return rounded(await cameraPosition(page), 3).join() === before
+      },
+      { timeout: 60_000 },
+    )
     .toBe(true)
 }
 

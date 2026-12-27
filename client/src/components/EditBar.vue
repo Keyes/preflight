@@ -21,6 +21,8 @@ const hint = computed(() => {
       return 'Click a surface to aim the selected lights at it.'
     case 'place':
       return `Click a ceiling, truss or floor to place the ${catalog.profileFor(mode.choice.profileId).name}.`
+    case 'focus':
+      return 'Click what should be sharp.'
     case 'zone':
       return mode.first ? 'Click the opposite corner of the zone.' : 'Click the first corner of the zone on the floor.'
     case 'facing':

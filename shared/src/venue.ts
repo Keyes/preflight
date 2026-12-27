@@ -29,6 +29,10 @@ export const cameraViewSchema = z.object({
   position: vec3,
   /** Babylon camera rotation in radians: [pitch, yaw, roll] */
   rotation: vec3,
+  /** mm, as on a full-frame camera filming 16:9 (absent, as in older views: the viewer's own field of view) */
+  focalLength: z.number().min(1).max(1000).optional(),
+  /** how far from the camera the picture is sharp, meters (absent: everything is) */
+  focus: z.number().min(0.01).max(1000).optional(),
 })
 export type CameraView = z.infer<typeof cameraViewSchema>
 export const viewListSchema = listWithIds(cameraViewSchema, 100)

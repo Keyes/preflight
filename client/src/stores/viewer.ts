@@ -1,6 +1,7 @@
 import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
 import type { Fixture } from '@preflight/shared'
+import type { Ground } from '../domain/camera'
 import type { AimOptions, AimResult } from '../scene/aim'
 import type { CameraState } from '../scene/ViewerCamera'
 
@@ -10,9 +11,14 @@ import type { CameraState } from '../scene/ViewerCamera'
  */
 export interface ViewerApi {
   getState(): CameraState
-  goTo(state: CameraState): void
+  /** Moves the camera there, with a short flight unless `animate` is false. */
+  goTo(state: CameraState, animate?: boolean): void
   overview(): void
   inside(): void
+  /** The focal length whose picture the view shows while it looks through no saved camera, mm. */
+  freeLens(): number
+  /** What is straight below and above a point, among the parts of the model that are shown; null when nothing is below. */
+  groundAt(point: readonly [number, number, number]): Ground | null
   /** Pixel size a screenshot at `scale` times the view would have. */
   planShot(scale: number): { width: number; height: number }
   /** Renders a clean (no selection outline or gizmo) PNG of the current view at `scale` times its size. */

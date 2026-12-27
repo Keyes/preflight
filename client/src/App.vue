@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { modelUrl } from './api'
+import CameraFrame from './components/CameraFrame.vue'
+import CameraInspector from './components/CameraInspector.vue'
 import CrowdPanel from './components/CrowdPanel.vue'
 import EditBar from './components/EditBar.vue'
 import FixtureInspector from './components/FixtureInspector.vue'
@@ -18,6 +20,7 @@ import VenuesWindow from './components/VenuesWindow.vue'
 import { KEYMAP, keysFor, keysOf } from './input/keymap'
 import { useShortcuts } from './input/shortcuts'
 import { useViewer } from './stores/viewer'
+import { useCameras } from './stores/cameras'
 import { useCatalog } from './stores/catalog'
 import { useLayout } from './stores/layout'
 import { useRig } from './stores/rig'
@@ -27,6 +30,7 @@ import { useVenues } from './stores/venues'
 
 const store = useVenues()
 const viewer = useViewer()
+const cameras = useCameras()
 const catalog = useCatalog()
 const rig = useRig()
 const layout = useLayout()
@@ -72,6 +76,12 @@ const emptyState = computed(() => {
   return null
 })
 
+/** The view's own places are looked at with its own lens, not a saved camera's. */
+function look(place: 'overview' | 'inside') {
+  cameras.leave()
+  viewer.api?.[place]()
+}
+
 const addingDemo = ref(false)
 const demoError = ref<string | null>(null)
 
@@ -99,9 +109,10 @@ onMounted(async () => {
     <VenueSidebar />
     <main class="stage">
       <Viewer :model-url="url" @loading="(v) => ((loading = v), v && (loadError = null))" @error="(m) => (loadError = m)" />
+      <CameraFrame v-if="cameras.active" />
       <div v-if="url" class="toolbar">
-        <button @click="viewer.api?.overview()">Overview</button>
-        <button @click="viewer.api?.inside()">Inside</button>
+        <button @click="look('overview')">Overview</button>
+        <button @click="look('inside')">Inside</button>
         <ScreenshotButton />
         <CrowdPanel />
         <HelpPanel />
@@ -169,6 +180,7 @@ onMounted(async () => {
       </button>
       <template v-if="layout.dockOpen">
         <FixtureInspector v-if="rig.selectedIds.length" />
+        <CameraInspector v-else-if="cameras.active" />
         <div v-else class="empty">
           <p class="lead">No light selected</p>
           <p>Click a light in the view or the list to edit it, or “+ Place light” to add one.</p>
