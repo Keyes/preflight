@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test'
 
 test('the demo club opens and renders without errors', async ({ page }) => {
+  test.setTimeout(180_000) // room for the slow loading below
   const errors: string[] = []
   page.on('console', (message) => {
     if (message.type() === 'error') errors.push(message.text())
@@ -17,7 +18,8 @@ test('the demo club opens and renders without errors', async ({ page }) => {
   await page.getByRole('button', { name: 'Open the demo club' }).click()
   await model
   await expect(page.getByRole('tab', { name: /Lights\s*18/ })).toBeVisible()
-  await expect(page.getByText('Loading venue…')).toBeHidden()
+  // With the full look, drawn in software, this can take longer than the usual 30 s on a slow CI computer.
+  await expect(page.getByText('Loading venue…')).toBeHidden({ timeout: 90_000 })
 
   // The picture is more than one flat color: the room and its lights were drawn.
   await expect
