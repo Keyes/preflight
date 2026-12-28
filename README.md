@@ -1,21 +1,42 @@
 # pre(f)light
 
-Lighting previz in the browser. Import a venue as a glTF model (from Blender and most 3D programs) or from SketchUp, hang lights from a library of about 640 real fixtures, drive their parameters and see them rendered as real-time lights with haze, from any camera position.
+Lighting previz as a desktop app or in the browser. Import a venue as a glTF model (from Blender and most 3D programs) or from SketchUp, hang lights from a library of about 640 real fixtures, drive their parameters and see them rendered as real-time lights with haze, from any camera position.
 
 ![The demo club in pre(f)light: washes, front light and crossing beams in haze above a crowd](docs/images/demo-club.png)
 
 It is mainly a **planning tool**, not a live visualizer: image quality comes before frame rate, and 20-30 fps with a large rig is acceptable (though it often runs much faster). Using it live is a bonus.
 
-pre(f)light runs on your own machine: a small Node server keeps your venues on disk and the client runs in the browser. There is no hosted version. It is developed and tested on macOS; Windows and Linux instructions are below but **untested so far**.
+pre(f)light runs on your own machine and keeps your venues there; there is no hosted version. [Download the app](#download) for macOS or Windows, or [run it from source](#for-developers) in your browser. It is developed and tried out on macOS. The Windows app passes automated checks but has not been tried on a real PC yet, and the Windows and Linux instructions for running from source are untested.
 
+- [Download](#download)
 - [What it can do today](#what-it-can-do-today)
-- [Getting started](#getting-started)
 - [Venue models](#venue-models)
-- [The SketchUp SDK](#the-sketchup-sdk)
-- [How it is put together](#how-it-is-put-together)
 - [Limits to know about](#limits-to-know-about)
 - [Planned](#planned)
+- [For developers](#for-developers)
 - [Contributing](#contributing)
+- [License](#license)
+
+## Download
+
+**[Download the latest version](https://github.com/Keyes/preflight/releases/latest)** for macOS (Apple silicon) or Windows (x64, preview).
+
+The app is not signed yet, so your computer warns you the first time you open it.
+
+**macOS**
+
+1. Unzip it and move `preflight.app` to Applications.
+2. Open it. macOS refuses the first time: close the message.
+3. Go to **System Settings > Privacy & Security**, scroll down and click **Open Anyway**.
+
+**Windows**
+
+1. Unzip the whole folder and start `preflight.exe` in it.
+2. If SmartScreen appears, click **More info**, then **Run anyway**.
+
+Then click **Open the demo club** to look around. To update, quit the app and replace it with the new one: your venues and settings are kept.
+
+The app opens glTF models (`.glb`). To import SketchUp files, or to use pre(f)light on Linux or an Intel Mac, [run it from source](#for-developers).
 
 ## What it can do today
 
@@ -64,7 +85,36 @@ The small ⓘ icons next to section titles and settings explain them in a toolti
 | Right-click a saved camera | Rename, update to the current view, delete |
 | Right-click a light in the list | Rename, duplicate, delete (with several selected: duplicate or delete all) |
 
-## Getting started
+## Venue models
+
+- **glTF (`.glb`), works everywhere.** Export from Blender with File > Export > glTF 2.0, format "glTF Binary (.glb)", and the default "+Y Up": glTF is in meters with Y up, which is what the viewer expects, so model the room at real size in meters. A `.gltf` works too when its data and textures are embedded in it; one that refers to separate `.bin` or image files is refused, so export a `.glb` instead. Lights, cameras and animations in the file are ignored. The file is checked and stored as it is, with no conversion.
+- **SketchUp (`.skp`), needs the converter**, which the downloaded app does not have: [run pre(f)light from source](#for-developers) for these. The converter turns inches into meters and SketchUp's Z-up into Y-up, and keeps materials, textures and tags. It needs [the SketchUp SDK](#the-sketchup-sdk).
+- **Hiding parts:** the Scene tab lists the parts of the model so you can hide some, such as a ceiling in the way. For a SketchUp model these are its tags. For a glTF model they are its top-level objects (in Blender: the objects that have no parent), or the children of the one object that holds everything when there is only one. Name and group the objects in Blender the way you want to switch them.
+
+## Limits to know about
+
+- Light brightness is approximate: intensity is compressed so zoom changes stay visible without clipping, so it is not a photometric simulation. Exposure is a slider, not a calibrated camera.
+- A saved camera's height is measured from the model only, so a table that is not modeled is not seen. Its blur follows a real lens at f/2.8, but slight blur and the blur of a long lens far out of focus look sharper than they would be, and a light beam is blurred as what is behind it.
+- A screenshot takes a few seconds at the larger sizes (the view is re-rendered at that size), and very large sizes depend on the GPU.
+- Only 10 lights can cast shadows at once. Thin shadows in the haze (like table legs far from the light) show as fine grain rather than clean sheets, while large ones (a table, a person) have crisp edges.
+- Beams stop at floors, walls and ceilings, but through an opening such as an arch a beam keeps going for its full 25 m length. They cost a few milliseconds per frame (about 4 ms with 13 lights at native resolution on an M1 Pro), more with many overlapping wide beams.
+- SketchUp files need the SketchUp SDK, which exists for macOS and Windows only. glTF works everywhere.
+- A glTF model must be a single file (`.glb`, or `.gltf` with everything embedded). Models compressed with Draco or meshopt load the decoder from Babylon.js's CDN, so they need an internet connection.
+- There is no login and no user separation: anyone who can reach the server can see and change every venue.
+
+## Planned
+
+Details, effort estimates and the list of rendering ideas are in [docs/roadmap.md](docs/roadmap.md). In short:
+
+1. **Core:** fine pan/tilt for the fixture library; DMX patch data with conflict checks; more editing comfort.
+2. **Rendering polish:** further beam and haze detail (tone mapping, bloom, fog, soft beam edges, volume beams, shadows, haze wisps and sheet-shaped beams are done).
+3. **Import:** tech riders and patch plans (MVR first; PDF with AI assistance behind a review step is underway).
+4. **Crowd:** seated blocks, other zone shapes, a density per zone (a standing crowd in rectangular zones, with density and movement options, is done).
+5. **Much later:** live Art-Net / sACN input, scenes and cue lists for an animated light show preview, and AI help for scenes.
+
+## For developers
+
+How to run pre(f)light from source, build the app and find your way around the code.
 
 ### Requirements
 
@@ -96,9 +146,7 @@ npm run start -w server
 
 Then open http://localhost:3001. Build the client again after you change or update it.
 
-### Desktop app (macOS and Windows)
-
-Released builds for macOS (Apple silicon) and Windows (x64, **a preview: not tried on a real PC yet**) are zips on the [releases page](https://github.com/Keyes/preflight/releases), with how to open them, since they are not signed. To update, quit the app and replace it with the new one: venues and settings are kept outside it.
+### Build the desktop app
 
 `npm run build -w desktop` builds pre(f)light as an app with its own window, for the kind of computer it is built on: `desktop/dist/preflight-darwin-arm64/preflight.app` on an Apple silicon Mac, `desktop\dist\preflight-win32-x64\preflight.exe` on Windows. It needs no Node or browser to run. Linux is not set up yet.
 
@@ -119,17 +167,11 @@ The first three are unit tests; the server's include its routes, tested over HTT
 
 `npm run check` runs everything CI runs except the browser test: formatting, lint, unused code, type checks, unit tests and the client build.
 
-## Venue models
-
-- **glTF (`.glb`), works everywhere.** Export from Blender with File > Export > glTF 2.0, format "glTF Binary (.glb)", and the default "+Y Up": glTF is in meters with Y up, which is what the viewer expects, so model the room at real size in meters. A `.gltf` works too when its data and textures are embedded in it; one that refers to separate `.bin` or image files is refused, so export a `.glb` instead. Lights, cameras and animations in the file are ignored. The file is checked and stored as it is, with no conversion.
-- **SketchUp (`.skp`), needs the converter.** The converter turns inches into meters and SketchUp's Z-up into Y-up, and keeps materials, textures and tags. It needs the SketchUp SDK, below.
-- **Hiding parts:** the Scene tab lists the parts of the model so you can hide some, such as a ceiling in the way. For a SketchUp model these are its tags. For a glTF model they are its top-level objects (in Blender: the objects that have no parent), or the children of the one object that holds everything when there is only one. Name and group the objects in Blender the way you want to switch them.
-
-## The SketchUp SDK
+### The SketchUp SDK
 
 This is only needed for SketchUp files; glTF venues work without it. A small native program in `converter/` (`skp2glb`) reads the `.skp` with Trimble's SketchUp C SDK and writes a GLB model, which the server then serves to the viewer. The SDK is free to download, but its license doesn't let this project ship it, so you download it yourself and unpack it as `SketchUp_SDK/` in the repository root. That folder is git-ignored. Don't commit it or redistribute builds that include it: read Trimble's [developer terms](https://www.trimble.com/legal/developer-terms) and the terms included in the SDK first.
 
-### Getting it
+#### Getting it
 
 1. Go to the [SketchUp SDK page](https://extensions.sketchup.com/developer_center/sketchup_sdk) in the SketchUp developer center and sign in with a (free) Trimble ID.
 2. Download the **SketchUp C SDK** for your platform. Trimble publishes it for **macOS and Windows only**.
@@ -137,7 +179,7 @@ This is only needed for SketchUp files; glTF venues work without it. A small nat
 
 The downloads are sometimes offline for maintenance, or available only through a request form on that page. If you can't get the current version, ask on the [SketchUp developer forum](https://forums.sketchup.com/c/developers/sketchup-sdk/).
 
-### macOS
+#### macOS
 
 1. Install the Xcode command line tools (`xcode-select --install`) and CMake (for example `brew install cmake`).
 2. Unpack the SDK so that `SketchUp_SDK/SketchUpAPI.framework` exists in the repository root.
@@ -153,7 +195,7 @@ The downloads are sometimes offline for maintenance, or available only through a
 
 If a build that used to work fails after a macOS or Xcode update, delete `converter/build` and build again: CMake remembers the path of the old macOS SDK.
 
-### Windows (untested)
+#### Windows (untested)
 
 1. Install [Visual Studio 2022](https://visualstudio.microsoft.com) (the free Community edition is enough) with the **Desktop development with C++** workload. It includes CMake and the v143 toolset the SDK is built with. The SDK is 64-bit only.
 2. Unpack the SDK so that `SketchUp_SDK\headers` and `SketchUp_SDK\binaries\sketchup\x64\SketchUpAPI.lib` exist in the repository root.
@@ -165,11 +207,11 @@ If a build that used to work fails after a macOS or Xcode update, delete `conver
    This writes `converter\build\skp2glb.exe` and copies the SDK's DLLs (`SketchUpAPI.dll` and the others it needs) next to it.
 4. If the converter fails to start because `MSVCP140.dll` or a similar file is missing, install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) (x64).
 
-### Linux (untested)
+#### Linux (untested)
 
 Trimble doesn't publish the SketchUp SDK for Linux, so the converter can't be built there. Use glTF venues instead: open the `.skp` in SketchUp (or another program that reads it) on a Mac or Windows machine and export a `.glb`. Or let pre(f)light convert it there and copy the venue over: create and upload the venue on the Mac or Windows machine, then copy its folder `server/data/venues/<id>/` (it holds `venue.json`, `model.skp` and `model.glb`) into `server/data/venues/` on the Linux machine and restart the server.
 
-## How it is put together
+### How it is put together
 
 - `client/`: Vue 3, Vite, TypeScript, Pinia and Babylon.js. Rules and maths with no framework (fixture profiles, the crowd model, the undo history) are in `client/src/domain/`. The 3D code is in `client/src/scene/`, one controller per job (fixture rig, crowd, camera, venue model, look, gizmo, rider plan view and markers) beside the beam shader, adaptive quality and screenshots; `components/Viewer.vue` connects them to the state in `client/src/stores/`.
 - `server/`: Node with a REST API and a WebSocket (reserved for live DMX later). It stores venues, checks uploaded glTF models, runs the converter for SketchUp files and serves the fixture catalog. The rider import is in `server/src/rider/`.
@@ -187,27 +229,6 @@ Data lives in `server/data/venues/<id>/` (git-ignored): `venue.json` (name, orde
 Viewer preferences (FOV, exposure, bloom, resolution options) and the remembered camera positions are stored in the browser, not on the server. Haze and room light are saved with each venue.
 
 SketchUp files and the `venues/` folder for local samples are git-ignored: a venue model is usually someone else's property, so keep it out of the repository.
-
-## Limits to know about
-
-- Light brightness is approximate: intensity is compressed so zoom changes stay visible without clipping, so it is not a photometric simulation. Exposure is a slider, not a calibrated camera.
-- A saved camera's height is measured from the model only, so a table that is not modeled is not seen. Its blur follows a real lens at f/2.8, but slight blur and the blur of a long lens far out of focus look sharper than they would be, and a light beam is blurred as what is behind it.
-- A screenshot takes a few seconds at the larger sizes (the view is re-rendered at that size), and very large sizes depend on the GPU.
-- Only 10 lights can cast shadows at once. Thin shadows in the haze (like table legs far from the light) show as fine grain rather than clean sheets, while large ones (a table, a person) have crisp edges.
-- Beams stop at floors, walls and ceilings, but through an opening such as an arch a beam keeps going for its full 25 m length. They cost a few milliseconds per frame (about 4 ms with 13 lights at native resolution on an M1 Pro), more with many overlapping wide beams.
-- SketchUp files need the SketchUp SDK, which exists for macOS and Windows only. glTF works everywhere.
-- A glTF model must be a single file (`.glb`, or `.gltf` with everything embedded). Models compressed with Draco or meshopt load the decoder from Babylon.js's CDN, so they need an internet connection.
-- There is no login and no user separation: anyone who can reach the server can see and change every venue.
-
-## Planned
-
-Details, effort estimates and the list of rendering ideas are in [docs/roadmap.md](docs/roadmap.md). In short:
-
-1. **Core:** fine pan/tilt for the fixture library; DMX patch data with conflict checks; more editing comfort.
-2. **Rendering polish:** further beam and haze detail (tone mapping, bloom, fog, soft beam edges, volume beams, shadows, haze wisps and sheet-shaped beams are done).
-3. **Import:** tech riders and patch plans (MVR first; PDF with AI assistance behind a review step is underway).
-4. **Crowd:** seated blocks, other zone shapes, a density per zone (a standing crowd in rectangular zones, with density and movement options, is done).
-5. **Much later:** live Art-Net / sACN input, scenes and cue lists for an animated light show preview, and AI help for scenes.
 
 ## Contributing
 
