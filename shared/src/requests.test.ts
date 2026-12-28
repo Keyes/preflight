@@ -57,7 +57,7 @@ test('a rider file keeps what it was sent with, and its notes are strings only',
     version: 1,
     source: 'rider.pdf',
     readAt: '2026-01-01',
-    patch: { rows: [{ fixId: '#1', universe: 1, address: 1, name: 'Zoom1', modeRaw: 'Dim', mode: 'Dim', truss: 'LX1' }] },
+    patch: { rows: [{ fixId: '#1', universe: 1, address: 1, name: 'Wash 1', modeRaw: 'Dim', mode: 'Dim', truss: 'LX1' }] },
     issues: ['row 3 unreadable', 42],
   }
   const result = check(riderFileSchema, rider)

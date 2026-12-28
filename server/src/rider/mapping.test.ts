@@ -23,16 +23,19 @@ test('fixtures named in the rider are found in the catalog, by alias, by part of
 
 test('a "Dim" row is resolved by its name, an override wins, and a mirror ball is not a light', () => {
   const row = (name: string, typeHint?: string) => ({ fixId: '#9', name, ...(typeHint ? { typeHint } : {}) })
-  assert.equal(resolveType(row('ACL<<'), catalog).profileId, 'generic/acl-par64-250w')
-  assert.equal(resolveType(row('DWE vorn'), catalog).profileId, 'generic/dwe-2-light-blinder')
-  assert.equal(resolveType(row('Front<<'), catalog).profileId, 'arri/junior-650-plus')
-  assert.equal(resolveType(row('Profil Back<'), catalog).profileId, 'etc/source-four-750-conventional')
-  assert.equal(resolveType(row('Audience back'), catalog).profileId, 'generic/conventional-par')
-  assert.equal(resolveType(row('Robin LED 150'), catalog).profileId, 'robe/robin-ledbeam-150')
-  assert.ok(resolveType(row('Spiegelkugel Motor'), catalog).ignore)
-  assert.equal(resolveType(row('Zoom1', 'Expolite Tourled MC60 Zoom'), catalog).source, 'alias')
-  assert.equal(resolveType(row('ACL<<'), catalog, { '#9': 'martin/atomic-3000' }).profileId, 'martin/atomic-3000')
-  assert.equal(resolveType(row('Zoom1', 'Expolite Tourled MC60 Zoom'), catalog, { 'type:expolite tourled mc60 zoom': 'martin/atomic-3000' }).source, 'override')
+  assert.equal(resolveType(row('ACL side'), catalog).profileId, 'generic/acl-par64-250w')
+  assert.equal(resolveType(row('DWE left'), catalog).profileId, 'generic/dwe-2-light-blinder')
+  assert.equal(resolveType(row('Front > high'), catalog).profileId, 'arri/junior-650-plus')
+  assert.equal(resolveType(row('Profil FOH 1'), catalog).profileId, 'etc/source-four-750-conventional')
+  assert.equal(resolveType(row('Audience back left'), catalog).profileId, 'generic/conventional-par')
+  assert.equal(resolveType(row('Robin 3'), catalog).profileId, 'robe/robin-ledbeam-150')
+  assert.ok(resolveType(row('Spiegelkugel'), catalog).ignore)
+  assert.equal(resolveType(row('Wash left', 'Expolite Tourled MC60 Zoom'), catalog).source, 'alias')
+  assert.equal(resolveType(row('ACL side'), catalog, { '#9': 'martin/atomic-3000' }).profileId, 'martin/atomic-3000')
+  assert.equal(
+    resolveType(row('Wash left', 'Expolite Tourled MC60 Zoom'), catalog, { 'type:expolite tourled mc60 zoom': 'martin/atomic-3000' }).source,
+    'override',
+  )
   const none = resolveType(row('Mystery', 'Acme Foo 3000'), catalog)
   assert.equal(none.profileId, undefined)
   assert.ok(none.note?.includes('custom.json'))
