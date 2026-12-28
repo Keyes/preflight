@@ -23,7 +23,7 @@ const dispatch = createRouter([
 ])
 
 async function handle(req: IncomingMessage, res: ServerResponse) {
-  if (!requestAllowed(req.headers)) throw new HttpError(403, 'request from another site or host refused (see PREFLIGHT_ALLOWED_HOSTS in the README)')
+  if (!requestAllowed(req.headers)) throw new HttpError(403, 'request from another site or host refused (see PREFLIGHT_ALLOWED_HOSTS in docs/development.md)')
   const path = new URL(req.url ?? '/', 'http://localhost').pathname
   await (path.startsWith('/api/') ? dispatch(req, res, path) : serveClient(req, res, path))
 }

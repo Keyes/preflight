@@ -8,7 +8,7 @@ const open = computed(() => layout.popover === 'help')
 const root = ref<HTMLElement>()
 
 const GROUPS: readonly HelpGroup[] = ['Camera', 'Selecting', 'Editing', 'View']
-/** Every shortcut and gesture, by what it is for. The README's controls table says the same in more words. */
+/** Every shortcut and gesture, by what it is for. The controls in docs/guide.md say the same in more words. */
 const groups = GROUPS.map((title) => ({ title, entries: KEYMAP.filter((e) => e.group === title) }))
 
 function onPointerDown(event: PointerEvent) {

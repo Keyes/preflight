@@ -33,7 +33,7 @@ elseif(WIN32)
       COMMAND ${CMAKE_COMMAND} -E copy_if_different ${SDK_DLLS} $<TARGET_FILE_DIR:${target}>)
   endfunction()
 else()
-  message(FATAL_ERROR "The SketchUp C SDK is only published for macOS and Windows, so the converter cannot be built here. See the README for how to get venues in on Linux.")
+  message(FATAL_ERROR "The SketchUp C SDK is only published for macOS and Windows, so the converter cannot be built here. See converter/README.md for how to get venues in on Linux.")
 endif()
 
 add_executable(probe probe.cpp)

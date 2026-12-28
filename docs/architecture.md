@@ -43,6 +43,19 @@ flowchart TB
 
 Arrows point from the code that imports to the code it uses.
 
+## The repository
+
+| Folder | What is in it |
+|---|---|
+| `client/` | The browser client: Vue 3, Vite, TypeScript, Pinia and Babylon.js. |
+| `server/` | The Node server: a REST API, and a WebSocket reserved for live DMX later. |
+| `server/catalog/` | A snapshot of the [Open Fixture Library](https://open-fixture-library.org) (about 640 fixtures, with the library's MIT license next to it), plus `custom.json` for fixtures that aren't in it yet. [How to update it](development.md#updating-the-fixture-catalog). |
+| `shared/` | Types, request schemas and plan-to-venue maths that both sides use. |
+| `desktop/` | The Electron app: a window around the same server and client, and the script that packages it. |
+| `converter/` | The native SketchUp-to-GLB program, only needed for SketchUp files (see [its README](../converter/README.md)). |
+| `samples/` | The demo club (`demo-club.glb` and `demo-club.json`), made by `npm run demo-venue -w server` from `server/src/tools/demoVenue.ts`. The model is original and covered by the project's license. |
+| `e2e/` | The browser tests. |
+
 ## The client
 
 | Layer | Where | What it does | May import |

@@ -30,7 +30,7 @@ export async function convertSkp(skp: string, glb: string): Promise<void> {
     const { code, stderr, message } = err as NodeJS.ErrnoException & { stderr?: string }
     throw new Error(
       code === 'ENOENT'
-        ? 'the SketchUp converter is not built (see "The SketchUp SDK" in the README), or upload the model as glTF (.glb) instead'
+        ? 'the SketchUp converter is not built (see "The SketchUp SDK" in converter/README.md), or upload the model as glTF (.glb) instead'
         : stderr?.trim() || message,
       { cause: err },
     )
