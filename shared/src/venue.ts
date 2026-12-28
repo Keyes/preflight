@@ -42,7 +42,7 @@ const riderText = z.string().min(1).max(40)
 
 /** Where a light comes from in a venue's tech rider: its number there, and its place in the patch. */
 export const fixturePatchSchema = z.object({
-  /** the rider's number ("#201") */
+  /** the rider's number ("#431") */
   fixId: riderText,
   /** the lamp's id when the rider draws that number more than once ("#1.2") */
   lampId: riderText.optional(),

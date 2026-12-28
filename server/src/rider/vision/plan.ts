@@ -28,26 +28,26 @@ Look at the picture and answer with one JSON object, nothing else:
 {
   "drawing": { "x0": 0.0, "y0": 0.0, "x1": 1.0, "y1": 1.0 },   // box around the floor plan itself (walls, stage, room), not the title block
   "scale": "1:100" or null,                                      // as printed in the title block
-  "date": "15.08.2023" or null,                                  // date of the plan as printed
-  "stage": { "width": 10, "depth": 4.7, "height": 0.6, "frontLeft": [x, y], "frontRight": [x, y] } or null,   // from the printed stage dimension (meters); front = the edge towards the audience; left/right as seen on this picture
+  "date": "21.03.2024" or null,                                  // date of the plan as printed
+  "stage": { "width": 8, "depth": 5.5, "height": 0.8, "frontLeft": [x, y], "frontRight": [x, y] } or null,   // from the printed stage dimension (meters); front = the edge towards the audience; left/right as seen on this picture
   "trusses": [ { "name": "LX1", "a": [x, y], "b": [x, y], "area": "stage" or "hall" } ],   // each truss that has a name: the two ends of its drawn line (the grey bar the lights hang on), not the red marker line out to its label
-  "heights": { "stage": 4.0, "hall": 4.6, "lowestLight": 3.5 },  // meters, from the title block: underside of the trusses over the stage and over the room, and the lowest lamp; null for what is not printed
-  "legend": ["Spot", "LED Zoom PAR", "..."]                       // the symbol names of the legend, in order
+  "heights": { "stage": 4.5, "hall": 5.5, "lowestLight": 3.9 },  // meters, from the title block: underside of the trusses over the stage and over the room, and the lowest lamp; null for what is not printed
+  "legend": ["Profile", "LED Wash", "..."]                        // the symbol names of the legend, in order
 }`
 
 const LAMPS_PROMPT = (
   legend: string[],
-) => `This is part of a venue's lighting plan: a top-down floor plan with lights drawn as small symbols, each with its number printed beside it (like #201, or 301 without the hash). A thin magenta grid is drawn over the picture; its labels (0.1 ... 0.9) are fractions of this picture's width (along the top) and height (down the left side).
+) => `This is part of a venue's lighting plan: a top-down floor plan with lights drawn as small symbols, each with its number printed beside it (like #411, or 421 without the hash). A thin magenta grid is drawn over the picture; its labels (0.1 ... 0.9) are fractions of this picture's width (along the top) and height (down the left side).
 
 The symbol kinds are, from the plan's legend: ${legend.length ? legend.join('; ') : 'unknown'}.
 
 List EVERY light symbol you can see in this picture, including ones on a truss, on a stand and in a corner, and each of the several symbols that share one number. Do not list walls, doors, the stage, the bar, furniture or text. For each give:
-- "label": the number printed beside it, digits only ("201", not "#201"). The numbers are plain digits: a letter you think you see in one (S, O, I) is a digit (5, 0, 1). null if it has none
+- "label": the number printed beside it, digits only ("411", not "#411"). The numbers are plain digits: a letter you think you see in one (S, O, I) is a digit (5, 0, 1). null if it has none
 - "symbol": which legend kind it is, as the legend names it
 - "x", "y": the centre of the symbol, in the grid's fractions of this picture, two decimals
 - "facingDeg": the direction the light points to, in degrees clockwise from straight up on the picture (0 = up, 90 = right, 180 = down, 270 = left), only when the symbol clearly shows a direction, else null
 
-Answer with one JSON object, nothing else: { "lamps": [ { "label": "201", "symbol": "LED Zoom PAR", "x": 0.31, "y": 0.22, "facingDeg": null } ] }`
+Answer with one JSON object, nothing else: { "lamps": [ { "label": "411", "symbol": "LED Wash", "x": 0.31, "y": 0.22, "facingDeg": null } ] }`
 
 const MISSING_PROMPT = (
   numbers: string[],
@@ -56,7 +56,7 @@ const MISSING_PROMPT = (
 
 An earlier look at this plan missed some lights. Look only for the lights numbered ${numbers.join(', ')} (digits as printed). A symbol may be tilted, partly under a wall or another symbol, or at the edge of the drawing. Report one only if you can actually see that number printed beside a light symbol in this picture; it is normal that most of these numbers are not here, and the answer is then an empty list. Do not guess.
 
-Answer with one JSON object, nothing else: { "lamps": [ { "label": "27", "symbol": "Conv. PAR", "x": 0.31, "y": 0.22, "facingDeg": null } ] }`
+Answer with one JSON object, nothing else: { "lamps": [ { "label": "38", "symbol": "PAR can", "x": 0.31, "y": 0.22, "facingDeg": null } ] }`
 
 const isPoint = (v: unknown): v is Point => Array.isArray(v) && v.length === 2 && v.every((n) => typeof n === 'number' && Number.isFinite(n))
 const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v)
@@ -120,7 +120,7 @@ export function parseLayout(raw: Record<string, unknown>, issues: string[]): Lay
   }
 }
 
-/** "201", "#201" and " 201 " are the rider's #201; anything else (S01, "?") is kept as printed, with a hash it cannot have. */
+/** "411", "#411" and " 411 " are the rider's #411; anything else (S71, "?") is kept as printed, with a hash it cannot have. */
 export function normalizeLabel(label: unknown): string | null {
   if (typeof label !== 'string') return null
   const t = label.trim()
@@ -192,7 +192,7 @@ export function mergeLamps(lamps: RawLamp[], pageWidth: number, pageHeight: numb
   return out
 }
 
-/** A number printed once is the lamp `#201`; printed several times, each is `#1.1`, `#1.2` ... in reading order (left to right, then top to bottom). */
+/** A number printed once is the lamp `#411`; printed several times, each is `#1.1`, `#1.2` ... in reading order (left to right, then top to bottom). */
 export function numberLamps(lamps: RawLamp[], width: number, height: number): RiderLamp[] {
   const byId = new Map<string, RawLamp[]>()
   const unnumbered: RawLamp[] = []
@@ -236,12 +236,12 @@ export function trussOnPlan(planPx: Point, trusses: Record<string, RiderTruss>, 
   return best?.name
 }
 
-/** Whether the truss on the plan is the one the patch names ("LX3/4" is either LX3 or LX4). */
+/** Whether the truss on the plan is the one the patch names ("LX2/3" is either LX2 or LX3). */
 const trussMatches = (patch: string, plan: string) => patch.replace(/^LX/, '').split('/').includes(plan.replace(/^LX/, ''))
 
 /**
- * A number on the plan that is not in the patch may still be one that is: a small printed 501 read as "S01", or the mirror
- * ball #326 printed as its DMX address 41. When exactly one patch row that the plan does not otherwise show fits, the lamp
+ * A number on the plan that is not in the patch may still be one that is: a small printed 571 read as "S71", or the mirror
+ * ball #461 printed as its DMX address 73. When exactly one patch row that the plan does not otherwise show fits, the lamp
  * takes that row's number (the printed label is kept in `printed`) and the change is reported so a person can overrule it.
  */
 export function reconcileLabels(rows: readonly RiderPatchRow[], lamps: RiderLamp[]): string[] {
