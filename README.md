@@ -19,7 +19,7 @@ pre(f)light runs on your own machine and keeps your venues there; there is no ho
 
 ## Download
 
-**[Download the latest version](https://github.com/Keyes/preflight/releases/latest)** for macOS (Apple silicon) or Windows (x64, preview).
+**[Download the latest version](https://github.com/Keyes/preflight/releases/latest)** for macOS (Apple silicon) or Windows (x64, preview). To try the newest changes, there is an untested [nightly build](https://github.com/Keyes/preflight/releases/tag/nightly).
 
 The app is not signed yet, so your computer warns you the first time you open it.
 

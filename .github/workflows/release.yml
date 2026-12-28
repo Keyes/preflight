@@ -1,12 +1,17 @@
 name: Desktop app
 
-# A version tag builds the apps and drafts a release. The other two only build and check them.
+# A version tag builds the apps and drafts a release. The others only build and check them (nightly.yml calls this too).
 on:
   push:
     tags: ['v[0-9]+.[0-9]+.[0-9]+']
   pull_request:
     paths: ['desktop/**', '.github/workflows/release.yml']
   workflow_dispatch:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        required: true
 
 permissions:
   contents: read
@@ -21,7 +26,7 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 30
     env:
-      PREFLIGHT_VERSION: ${{ github.event_name == 'push' && github.ref_name || '' }}
+      PREFLIGHT_VERSION: ${{ inputs.version || (github.event_name == 'push' && github.ref_name) || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -55,4 +60,7 @@ jobs:
       - name: Draft the release
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create "$GITHUB_REF_NAME" zips/*.zip --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes
+        # The changes since the last version, not since the last nightly.
+        run: |
+          since=$(gh release view --json tagName --jq .tagName)
+          gh release create "$GITHUB_REF_NAME" zips/*.zip --draft --verify-tag --title "$GITHUB_REF_NAME" --notes-file .github/release-notes.md --generate-notes --notes-start-tag "$since"
