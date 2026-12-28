@@ -56,7 +56,7 @@ const DATE = /(\d{1,2})\.(\d{1,2})\.(\d{2,4})/
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim()
 
-/** The channel count a mode column states ("9Ch. SSP, ..." is 9); a "Dim" row is one channel. */
+/** The channel count a mode column states ("8Ch. RGBW, ..." is 8); a "Dim" row is one channel. */
 function channelsOf(mode: string): number | undefined {
   const m = /^(\d+)\s*[Cc]h/.exec(mode)
   if (m) return Number(m[1])
@@ -65,8 +65,8 @@ function channelsOf(mode: string): number | undefined {
 
 /**
  * Splits a mode column into the mode, the fixture it names and a note in brackets:
- * "9Ch. SSP, Expolite Tourled MC60 Zoom" is mode "9Ch. SSP" for the fixture "Expolite Tourled MC60 Zoom";
- * "4ch. CB-100 (1.dim,2.colwheel,...)" is mode "4ch." for "CB-100" with the channel list as a note;
+ * "8Ch. RGBW, Example Zoom Wash 60" is mode "8Ch. RGBW" for the fixture "Example Zoom Wash 60";
+ * "3ch. Example Flash 20 (1.dim,2.speed,...)" is mode "3ch." for "Example Flash 20" with the channel list as a note;
  * "Dim" and "Wash" are just modes.
  */
 function splitMode(raw: string): { mode: string; typeHint?: string; modeNote?: string } {

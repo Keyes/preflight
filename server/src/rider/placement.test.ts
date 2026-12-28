@@ -55,12 +55,12 @@ test('the plan scale follows from the stage line', () => {
       image: { width: 1, height: 1 },
       trusses: {},
       stage: {
-        width: 10,
-        depth: 4.7,
-        height: 0.6,
+        width: 8,
+        depth: 5,
+        height: 0.8,
         planPx: [
           [0, 50],
-          [2000, 50],
+          [1600, 50],
         ],
       },
     })!,

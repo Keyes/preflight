@@ -57,7 +57,7 @@ export const riderPlanBody = z.object({
 export const riderDraftsBody = z.object({
   /** plan pixels to venue meters (see similarity.ts) */
   similarity: z.object({ scale: z.number().min(1e-6).max(1e3), theta: z.number().min(-100).max(100), tx: meters, tz: meters }),
-  /** a catalog fixture id, by rider number ("#201") or fixture text ("type:expolite tourled mc60 zoom") */
+  /** a catalog fixture id, by rider number ("#431") or fixture text ("type:example zoom wash 60") */
   overrides: z.record(z.string().max(120), z.string().max(80)).default({}),
   ceilingHeight: z.number().min(0).max(100).optional(),
   standHeight: z.number().min(0).max(20).optional(),

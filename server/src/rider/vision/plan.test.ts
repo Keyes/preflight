@@ -25,9 +25,9 @@ test('parseJsonAnswer takes bare, fenced and chatty answers', () => {
 })
 
 test('normalizeLabel gives rider numbers a hash and leaves other text alone', () => {
-  assert.equal(normalizeLabel('201'), '#201')
-  assert.equal(normalizeLabel(' #07 '), '#7')
-  assert.equal(normalizeLabel('S01'), 'S01')
+  assert.equal(normalizeLabel('411'), '#411')
+  assert.equal(normalizeLabel(' #055 '), '#55')
+  assert.equal(normalizeLabel('S71'), 'S71')
   assert.equal(normalizeLabel(''), null)
   assert.equal(normalizeLabel(null), null)
 })
@@ -76,23 +76,23 @@ test('the same light seen in two bands is one, two lights with one number are nu
   const a = parseLamps(
     {
       lamps: [
-        { label: '1', symbol: 'Conv. PAR', x: 0.3, y: 0.2 },
-        { label: '1', symbol: 'Conv. PAR', x: 0.6, y: 0.4 },
-        { label: '5', symbol: 'Fresnel', x: 0.1, y: 0.5, facingDeg: 450 },
+        { label: '441', symbol: 'Conv. PAR', x: 0.3, y: 0.2 },
+        { label: '441', symbol: 'Conv. PAR', x: 0.6, y: 0.4 },
+        { label: '455', symbol: 'Fresnel', x: 0.1, y: 0.5, facingDeg: 450 },
         { x: 2, y: 0 },
       ],
     },
     region,
     issues,
   )
-  const b = parseLamps({ lamps: [{ label: '1', symbol: 'Spot', x: 0.301, y: 0.201 }] }, region, issues)
+  const b = parseLamps({ lamps: [{ label: '441', symbol: 'Spot', x: 0.301, y: 0.201 }] }, region, issues)
   assert.equal(issues.length, 1)
   const merged = mergeLamps([...a, ...b], 2000, 3000)
   assert.equal(merged.length, 3)
   const lamps = numberLamps(merged, 2000, 3000)
-  assert.deepEqual(lamps.map((l) => l.lampId).sort(), ['#1.1', '#1.2', '#5'])
-  assert.deepEqual(lamps.find((l) => l.lampId === '#1.1')?.planPx, [600, 600])
-  assert.equal(lamps.find((l) => l.lampId === '#5')?.facingDeg, 90)
+  assert.deepEqual(lamps.map((l) => l.lampId).sort(), ['#441.1', '#441.2', '#455'])
+  assert.deepEqual(lamps.find((l) => l.lampId === '#441.1')?.planPx, [600, 600])
+  assert.equal(lamps.find((l) => l.lampId === '#455')?.facingDeg, 90)
 })
 
 test('trussOnPlan picks the nearest line in reach and none for a stand', () => {
@@ -118,25 +118,25 @@ test('trussOnPlan picks the nearest line in reach and none for a stand', () => {
   assert.equal(trussOnPlan([1500, 100], trusses, 60), undefined)
 })
 
-test('crossCheck reports numbers on one side only and a truss that differs, and lets LX3/4 be either', () => {
-  const rows = [row('#201', 'LX2'), row('#326', 'LX3/4'), row('#9', 'LX3')]
+test('crossCheck reports numbers on one side only and a truss that differs, and lets LX2/3 be either', () => {
+  const rows = [row('#411', 'LX2'), row('#461', 'LX2/3'), row('#455', 'LX3')]
   const lamps = [
-    { lampId: '#201', fixId: '#201', planPx: [0, 0] as [number, number] },
-    { lampId: '#326', fixId: '#326', planPx: [0, 0] as [number, number] },
-    { lampId: '#232', fixId: '#232', planPx: [0, 0] as [number, number] },
+    { lampId: '#411', fixId: '#411', planPx: [0, 0] as [number, number] },
+    { lampId: '#461', fixId: '#461', planPx: [0, 0] as [number, number] },
+    { lampId: '#499', fixId: '#499', planPx: [0, 0] as [number, number] },
   ]
   const issues = crossCheck(
     rows,
     lamps,
     new Map([
-      ['#201', 'LX1'],
-      ['#326', 'LX4'],
+      ['#411', 'LX1'],
+      ['#461', 'LX3'],
     ]),
   )
   assert.equal(issues.length, 3)
-  assert.ok(issues.some((i) => i.includes('#232') && i.includes('no row')))
-  assert.ok(issues.some((i) => i.includes('#9') && i.includes('does not show it')))
-  assert.ok(issues.some((i) => i.includes('#201') && i.includes('LX1') && i.includes('LX2')))
+  assert.ok(issues.some((i) => i.includes('#499') && i.includes('no row')))
+  assert.ok(issues.some((i) => i.includes('#455') && i.includes('does not show it')))
+  assert.ok(issues.some((i) => i.includes('#411') && i.includes('LX1') && i.includes('LX2')))
 })
 
 test('cropPng returns a PNG of the region at the requested size', () => {
@@ -151,32 +151,32 @@ test('a light listed with and without its number is one light, and the numbered 
   const lamps = mergeLamps(
     [
       { fixId: null, at: [0.5, 0.5] },
-      { fixId: '#26', at: [0.501, 0.5] },
-      { fixId: '#26', at: [0.6, 0.5] },
+      { fixId: '#441', at: [0.501, 0.5] },
+      { fixId: '#441', at: [0.6, 0.5] },
     ],
     2000,
     3000,
   )
   assert.deepEqual(
     lamps.map((l) => l.fixId),
-    ['#26', '#26'],
+    ['#441', '#441'],
   )
 })
 
-test('reconcileLabels reads S01 as #501 and a DMX address as its row, but only when it is unambiguous', () => {
-  const rows = [row('#101', 'LX1'), row('#501', 'LX2', 'Robin LED 150'), { ...row('#326', 'LX3/4', 'Spiegelkugel'), address: 41 }]
-  const lamps: RiderLamp[] = ['#101', 'S01', '#41'].map((fixId) => ({ lampId: fixId, fixId, planPx: [0, 0] }))
+test('reconcileLabels reads S71 as #571 and a DMX address as its row, but only when it is unambiguous', () => {
+  const rows = [row('#411', 'LX1'), row('#571', 'LX2', 'Batten 3'), { ...row('#461', 'LX2/3', 'Mirror ball'), address: 73 }]
+  const lamps: RiderLamp[] = ['#411', 'S71', '#73'].map((fixId) => ({ lampId: fixId, fixId, planPx: [0, 0] }))
   const notes = reconcileLabels(rows, lamps)
   assert.deepEqual(
     lamps.map((l) => l.fixId),
-    ['#101', '#501', '#326'],
+    ['#411', '#571', '#461'],
   )
-  assert.equal(lamps[1].printed, 'S01')
+  assert.equal(lamps[1].printed, 'S71')
   assert.equal(notes.length, 2)
-  // "01" also ends #601, which the plan does not show either: no guess
-  const again = [{ lampId: 'S01', fixId: 'S01', planPx: [0, 0] as [number, number] }]
-  assert.equal(reconcileLabels([row('#501', 'LX2'), row('#601', 'LX2')], again).length, 0)
-  assert.equal(again[0].fixId, 'S01')
+  // "71" also ends #671, which the plan does not show either: no guess
+  const again = [{ lampId: 'S71', fixId: 'S71', planPx: [0, 0] as [number, number] }]
+  assert.equal(reconcileLabels([row('#571', 'LX2'), row('#671', 'LX2')], again).length, 0)
+  assert.equal(again[0].fixId, 'S71')
 })
 
 test('an answer that is not JSON is asked for again', async () => {
@@ -196,42 +196,42 @@ test('readPlan keeps each light from the band it belongs to, skips projectors, a
   const layout = JSON.stringify({
     drawing: { x0: 0, y0: 0, x1: 1, y1: 1 },
     scale: '1:100',
-    stage: { width: 10, depth: 4.7, height: 0.6, frontLeft: [0.2, 0.5], frontRight: [0.8, 0.5] },
+    stage: { width: 8, depth: 5, height: 0.8, frontLeft: [0.2, 0.5], frontRight: [0.8, 0.5] },
     trusses: [{ name: 'LX1', a: [0.1, 0.1], b: [0.9, 0.1], area: 'stage' }],
-    heights: { stage: 4, hall: 4.6, lowestLight: 3.5 },
+    heights: { stage: 4.5, hall: 5.5, lowestLight: 3.9 },
     legend: ['Zoom PAR'],
   })
   // Each band answers in its own fractions: band 0 shows page y 0..0.417, band 1 0.25..0.75, band 2 0.583..1.
   const bandAnswers = [
-    '```json\n{"lamps":[{"label":"201","symbol":"Zoom PAR","x":0.5,"y":0.24},{"label":"7","symbol":"Fresnel","x":0.3,"y":0.9}]}\n```', // the second is page y 0.375, band 1's core: dropped here
-    '{"lamps":[{"label":"7","symbol":"Fresnel","x":0.3,"y":0.5},{"label":null,"symbol":"Projektor Panasonic","x":0.5,"y":0.3}]}',
+    '```json\n{"lamps":[{"label":"411","symbol":"Zoom PAR","x":0.5,"y":0.24},{"label":"455","symbol":"Fresnel","x":0.3,"y":0.9}]}\n```', // the second is page y 0.375, band 1's core: dropped here
+    '{"lamps":[{"label":"455","symbol":"Fresnel","x":0.3,"y":0.5},{"label":null,"symbol":"Projector","x":0.5,"y":0.3}]}',
     '{"lamps":[{"label":"999","symbol":"Zoom PAR","x":0.5,"y":0.5}]}',
   ]
   let n = 0
   const provider: VisionProvider = { name: 'fake', model: 'fake', ask: () => Promise.resolve(n++ === 0 ? layout : bandAnswers[n - 2]) }
   const canvas = createCanvas(1000, 1000)
-  const reading = await readPlan(provider, { canvas, width: 1000, height: 1000 }, 2, [row('#201', 'LX1', 'Zoom1')])
-  assert.equal(reading.plan.trusses.LX1.underside, 4)
+  const reading = await readPlan(provider, { canvas, width: 1000, height: 1000 }, 2, [row('#411', 'LX1', 'Solo 1')])
+  assert.equal(reading.plan.trusses.LX1.underside, 4.5)
   assert.deepEqual(reading.plan.stage?.planPx, [
     [200, 500],
     [800, 500],
   ])
-  assert.deepEqual(reading.lamps.map((l) => l.lampId).sort(), ['#201', '#7', '#999'])
-  assert.equal(reading.lamps.find((l) => l.fixId === '#201')?.trussOnPlan, 'LX1')
+  assert.deepEqual(reading.lamps.map((l) => l.lampId).sort(), ['#411', '#455', '#999'])
+  assert.equal(reading.lamps.find((l) => l.fixId === '#411')?.trussOnPlan, 'LX1')
   assert.ok(reading.issues.some((i) => i.includes('projector')))
   assert.ok(reading.issues.some((i) => i.includes('#999') && i.includes('no row')))
 })
 
 test('readPlan looks again, band by band, for patch rows it did not find, and keeps only those it asked for', async () => {
   const layout = JSON.stringify({ drawing: { x0: 0, y0: 0, x1: 1, y1: 1 }, trusses: [], heights: {}, legend: [] })
-  const seen = '{"lamps":[{"label":"201","x":0.5,"y":0.5}]}'
-  const second = ['{"lamps":[]}', '{"lamps":[{"label":"27","symbol":"Conv. PAR","x":0.5,"y":0.5},{"label":"999","x":0.5,"y":0.5}]}', '{"lamps":[]}']
+  const seen = '{"lamps":[{"label":"411","x":0.5,"y":0.5}]}'
+  const second = ['{"lamps":[]}', '{"lamps":[{"label":"471","symbol":"Conv. PAR","x":0.5,"y":0.5},{"label":"999","x":0.5,"y":0.5}]}', '{"lamps":[]}']
   const answers = [layout, seen, '{"lamps":[]}', '{"lamps":[]}', ...second]
   let n = 0
   const provider: VisionProvider = { name: 'fake', model: 'fake', ask: () => Promise.resolve(answers[n++] ?? '{"lamps":[]}') }
   const canvas = createCanvas(1000, 1000)
-  const reading = await readPlan(provider, { canvas, width: 1000, height: 1000 }, 2, [row('#201', 'LX1'), row('#27', 'LX4', 'Merch')])
+  const reading = await readPlan(provider, { canvas, width: 1000, height: 1000 }, 2, [row('#411', 'LX1'), row('#471', 'LX3', 'Bar')])
   assert.equal(n, 7)
-  assert.deepEqual(reading.lamps.map((l) => l.lampId).sort(), ['#201', '#27'])
-  assert.ok(!reading.issues.some((i) => i.includes('#27') && i.includes('does not show')))
+  assert.deepEqual(reading.lamps.map((l) => l.lampId).sort(), ['#411', '#471'])
+  assert.ok(!reading.issues.some((i) => i.includes('#471') && i.includes('does not show')))
 })

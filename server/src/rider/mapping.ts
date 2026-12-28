@@ -2,8 +2,8 @@ import type { CatalogFixture, CatalogMode, RiderPatchRow } from '@preflight/shar
 
 /**
  * Which catalog fixture a rider row is, and in which of its DMX modes. The rider names a fixture in the mode column when it
- * can ("9Ch. SSP, Expolite Tourled MC60 Zoom"); a plain "Dim" row names none, and then the light's name decides ("ACL<<",
- * "Profil Back<"). Anything the user decided before (`overrides`) beats both.
+ * can ("8Ch. RGBW, Example Zoom Wash 60"); a plain "Dim" row names none, and then the light's name decides ("ACL side",
+ * "Profile 1"). Anything the user decided before (`overrides`) beats both.
  */
 
 export type MappingSource = 'override' | 'alias' | 'name rule' | 'none'
@@ -42,7 +42,7 @@ export const NAME_RULES: NameRule[] = [
   { match: /Spiegelkugel|mirror\s?ball/i, ignore: 'a mirror ball motor, not a light' },
 ]
 
-/** "Stairville mini Stage PAR 45°" and "stairville mini stage par 45" are the same thing. */
+/** "Example Mini PAR 45°" and "example mini par 45" are the same thing. */
 export const normalize = (text: string) =>
   text
     .toLowerCase()
@@ -70,7 +70,7 @@ function keysOf(catalog: readonly CatalogFixture[]): Key[] {
 
 /**
  * The catalog fixture a free-text name stands for: an exact name first, then the longest catalog name found inside the text
- * ("Stairville mini Stage PAR 45°" holds the alias "Stairville mini stage PAR"), then a text that is part of a name ("Atomic 3000").
+ * ("Example Mini PAR 45°" holds the alias "Example mini PAR"), then a text that is part of a name ("Mini PAR").
  * Words must match whole; a tie between different fixtures is no match.
  */
 export function findByName(text: string, catalog: readonly CatalogFixture[]): CatalogFixture | undefined {
@@ -121,7 +121,7 @@ export interface ModeMatch {
   note?: string
 }
 
-/** Words that tell personalities of one channel count apart ("9Ch. SSP" against "9ch HSIC"). */
+/** Words that tell personalities of one channel count apart ("8Ch. RGBW" against "8ch HSIC"). */
 const PERSONALITY = /\b(ssp|hsic|tour|tr16|rgbw|rgb|cmy|wash|spot)\b/g
 
 /**

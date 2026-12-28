@@ -20,7 +20,7 @@ import { poseFor } from './placement.js'
 export interface DraftOptions {
   /** plan pixels to world meters, from the calibration */
   similarity: Similarity
-  /** the user's own choices: by rider number ("#201") or by fixture text ("type:expolite tourled mc60 zoom") to a catalog id */
+  /** the user's own choices: by rider number ("#431") or by fixture text ("type:example zoom wash 60") to a catalog id */
   overrides?: Readonly<Record<string, string>>
   /** height of the ceiling for lights that hang from no truss, meters (the wizard measures it in the model; this is the fallback) */
   ceilingHeight?: number
@@ -37,7 +37,7 @@ const PLACEMENT_RULES: { match: RegExp; mode: 'truss' | 'stand' }[] = [
 const DEFAULT_CEILING = 5
 const DEFAULT_STAND = 1.5
 
-/** The truss a patch's truss column means ("LX3/4" is whichever of the two the plan puts the light on, else the first). */
+/** The truss a patch's truss column means ("LX2/3" is whichever of the two the plan puts the light on, else the first). */
 function patchTruss(column: string | undefined, planTruss: string | undefined): string | undefined {
   if (!column) return planTruss
   const m = /^(LX)(\d)\/(\d)$/.exec(column)

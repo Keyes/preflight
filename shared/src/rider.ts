@@ -9,24 +9,24 @@ import type { FixturePatch } from './venue.js'
 
 /** One row of the patch table: a light or a set of lights on one DMX address. The newer list wins, so these rows are the truth for name, mode, address and truss. */
 export interface RiderPatchRow {
-  /** the rider's number for it, as printed ("#201"); the key that ties it to the plan and to a light of ours on a re-import */
+  /** the rider's number for it, as printed ("#431"); the key that ties it to the plan and to a light of ours on a re-import */
   fixId: string
   universe: number
   /** DMX start address, 1-512 */
   address: number
-  /** the name in the patch ("Zoom1") */
+  /** the name in the patch ("Wash left") */
   name: string
-  /** the mode column as printed ("9Ch. SSP, Expolite Tourled MC60 Zoom", "Dim", "Wash") */
+  /** the mode column as printed ("8Ch. RGBW, Example Zoom Wash 60", "Dim", "Wash") */
   modeRaw: string
-  /** the part of `modeRaw` that names a DMX mode ("9Ch. SSP", "4ch.", "Dim"); when the column names a fixture too, that is `typeHint` */
+  /** the part of `modeRaw` that names a DMX mode ("8Ch. RGBW", "3ch.", "Dim"); when the column names a fixture too, that is `typeHint` */
   mode: string
-  /** the fixture the mode column names ("Expolite Tourled MC60 Zoom", "Atomic 3000"), if it does; "Dim" rows leave it to the plan and the name */
+  /** the fixture the mode column names ("Example Zoom Wash 60", "Example Flash 20"), if it does; "Dim" rows leave it to the plan and the name */
   typeHint?: string
-  /** what the column says in brackets, usually the channel list ("1.dim,2.colwheel,3.shut,4.function") */
+  /** what the column says in brackets, usually the channel list ("1.dim,2.speed,3.mode") */
   modeNote?: string
-  /** channels in the mode when the column says so ("9Ch." is 9); a "Dim" row is 1 */
+  /** channels in the mode when the column says so ("8Ch." is 8); a "Dim" row is 1 */
   channels?: number
-  /** the truss as printed ("LX1", "LX3/4") */
+  /** the truss as printed ("LX1", "LX2/3") */
   truss: string
 }
 
@@ -35,13 +35,13 @@ export interface RiderLamp {
   /** `fixId` for a single lamp, `fixId.n` when the plan shows the number more than once */
   lampId: string
   fixId: string
-  /** the number as the plan prints it, when it was matched to a different patch row ("S01" for #501) */
+  /** the number as the plan prints it, when it was matched to a different patch row ("S71" for #571) */
   printed?: string
   /** centre of the symbol on the plan page image, pixels */
   planPx: [number, number]
   /** the way the symbol points, degrees clockwise from "up" on the plan (towards the back wall); absent for a symbol that does not show one */
   facingDeg?: number
-  /** the symbol class in the plan's legend ("Zoom PAR", "Mini PAR", "Conv. PAR", "Fresnel", "Profiler", "Strobe", "DWE", "Spot", "Robe LED 150") */
+  /** the symbol class in the plan's legend ("Profile", "LED Wash", "PAR can", "Fresnel", "Blinder") */
   symbol?: string
   /** the truss whose line the symbol sits on, by the plan's drawing (absent for a stand, a wall or the ceiling); the patch's truss column is what wins when they differ */
   trussOnPlan?: string
@@ -79,7 +79,7 @@ export interface RiderFile {
   source: string
   readAt: string
   patch: {
-    /** the date printed on the table, ISO ("2025-08-25"), if there is one */
+    /** the date printed on the table, ISO ("2024-03-21"), if there is one */
     date?: string
     title?: string
     rows: RiderPatchRow[]
