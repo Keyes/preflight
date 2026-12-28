@@ -1,0 +1,62 @@
+name: Nightly
+
+# Publishes main as the pre-release "nightly" every night it has changed, in place of the one before.
+on:
+  schedule:
+    - cron: '17 2 * * *' # UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: nightly
+
+jobs:
+  changed:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.check.outputs.version }}
+    steps:
+      - name: Compare main with the last nightly
+        id: check
+        # The version is the date (2026.12.28): macOS and Windows both want plain numbers. None means nothing to build.
+        run: |
+          last=$(git ls-remote "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" refs/tags/nightly | cut -f1)
+          if [ "$last" = "$GITHUB_SHA" ]; then
+            echo "No changes since the last nightly." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "version=$(date -u +%Y.%-m.%-d)" >> "$GITHUB_OUTPUT"
+          fi
+
+  build:
+    needs: changed
+    if: needs.changed.outputs.version != ''
+    uses: ./.github/workflows/release.yml
+    with:
+      version: ${{ needs.changed.outputs.version }}
+    permissions:
+      contents: write # what its draft job asks for, though that only runs for a version tag
+
+  publish:
+    needs: [changed, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: zips
+          merge-multiple: true
+      - name: Replace the nightly release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.changed.outputs.version }}
+        run: |
+          # names without the date, so links to the downloads keep working
+          for zip in zips/*.zip; do mv "$zip" "${zip/-$VERSION-/-nightly-}"; done
+          cat .github/nightly-notes.md .github/release-notes.md > notes.md
+          since=$(gh release view --json tagName --jq .tagName)
+          if gh release view nightly > /dev/null 2>&1; then gh release delete nightly --cleanup-tag --yes; fi
+          gh release create nightly zips/*.zip --prerelease --target "$GITHUB_SHA" --title "Nightly $VERSION" --notes-file notes.md --generate-notes --notes-start-tag "$since"
