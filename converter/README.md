@@ -12,14 +12,51 @@ skp2glb <in.skp> <out.glb>
 probe <file.skp>
 ```
 
-## Setup
+## The SketchUp SDK
 
-Where to get the SketchUp C SDK and how to build the converter on macOS, Windows (untested) and Linux (no SDK) is in the main [README](../README.md#the-sketchup-sdk). In short, on macOS, with the SDK unpacked as `SketchUp_SDK/` in the repository root:
+This is only needed for SketchUp files; glTF venues work without it. A small native program in `converter/` (`skp2glb`) reads the `.skp` with Trimble's SketchUp C SDK and writes a GLB model, which the server then serves to the viewer. The SDK is free to download, but its license doesn't let this project ship it, so you download it yourself and unpack it as `SketchUp_SDK/` in the repository root. That folder is git-ignored. Don't commit it or redistribute builds that include it: read Trimble's [developer terms](https://www.trimble.com/legal/developer-terms) and the terms included in the SDK first.
 
-```
-cmake -S converter -B converter/build -DCMAKE_BUILD_TYPE=Release
-cmake --build converter/build
-```
+### Getting it
+
+1. Go to the [SketchUp SDK page](https://extensions.sketchup.com/developer_center/sketchup_sdk) in the SketchUp developer center and sign in with a (free) Trimble ID.
+2. Download the **SketchUp C SDK** for your platform. Trimble publishes it for **macOS and Windows only**.
+3. Use the newest release (version 27 or newer): files saved by a recent SketchUp may not open with an older SDK.
+
+The downloads are sometimes offline for maintenance, or available only through a request form on that page. If you can't get the current version, ask on the [SketchUp developer forum](https://forums.sketchup.com/c/developers/sketchup-sdk/).
+
+### macOS
+
+1. Install the Xcode command line tools (`xcode-select --install`) and CMake (for example `brew install cmake`).
+2. Unpack the SDK so that `SketchUp_SDK/SketchUpAPI.framework` exists in the repository root.
+3. If macOS refuses to load the library ("code signature not valid", "disallowed by system policy"), clear the download quarantine flag:
+   ```
+   xattr -dr com.apple.quarantine SketchUp_SDK
+   ```
+4. Build the converter from the repository root:
+   ```
+   cmake -S converter -B converter/build -DCMAKE_BUILD_TYPE=Release
+   cmake --build converter/build
+   ```
+
+If a build that used to work fails after a macOS or Xcode update, delete `converter/build` and build again: CMake remembers the path of the old macOS SDK.
+
+### Windows (untested)
+
+1. Install [Visual Studio 2022](https://visualstudio.microsoft.com) (the free Community edition is enough) with the **Desktop development with C++** workload. It includes CMake and the v143 toolset the SDK is built with. The SDK is 64-bit only.
+2. Unpack the SDK so that `SketchUp_SDK\headers` and `SketchUp_SDK\binaries\sketchup\x64\SketchUpAPI.lib` exist in the repository root.
+3. Open the **x64 Native Tools Command Prompt for VS 2022** and build from the repository root:
+   ```
+   cmake -S converter -B converter/build -A x64
+   cmake --build converter/build --config Release
+   ```
+   This writes `converter\build\skp2glb.exe` and copies the SDK's DLLs (`SketchUpAPI.dll` and the others it needs) next to it.
+4. If the converter fails to start because `MSVCP140.dll` or a similar file is missing, install the [Microsoft Visual C++ Redistributable](https://learn.microsoft.com/cpp/windows/latest-supported-vc-redist) (x64).
+
+### Linux (untested)
+
+Trimble doesn't publish the SketchUp SDK for Linux, so the converter can't be built there. Use glTF venues instead: open the `.skp` in SketchUp (or another program that reads it) on a Mac or Windows machine and export a `.glb`. Or let pre(f)light convert it there and copy the venue over: create and upload the venue on the Mac or Windows machine, then copy its folder `server/data/venues/<id>/` (it holds `venue.json`, `model.skp` and `model.glb`) into `server/data/venues/` on the Linux machine and restart the server.
+
+### Where the programs end up
 
 The programs land in `converter/build/` on every platform (`skp2glb.exe` on Windows, with the SDK's DLLs copied next to it), which is where the server looks for them.
 

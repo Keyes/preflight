@@ -105,7 +105,7 @@ Put the current functions behind two interfaces:
 - **2.2, 2.3, 2.5(c)**: the license cannot be passed on, and the SDK cannot be shared or sublicensed.
 - **2.1**: you register with Trimble to get the SDK.
 
-So a hosted service that converts users' `.skp` files with the C SDK is, as far as these terms go, not allowed without a separate agreement with Trimble. This is also why the converter cannot be shipped as a prebuilt binary with the open-source release, which the README already hints at.
+So a hosted service that converts users' `.skp` files with the C SDK is, as far as these terms go, not allowed without a separate agreement with Trimble. This is also why the converter cannot be shipped as a prebuilt binary with the open-source release, which the [converter's README](../converter/README.md#the-sketchup-sdk) already hints at.
 
 If the owner wants server-side `.skp` conversion anyway, the step is to ask Trimble for written approval, describing the service. Everything below assumes that has not happened.
 
