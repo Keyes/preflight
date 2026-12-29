@@ -85,7 +85,7 @@ export async function venueOnServer(page: Page, venueId: string) {
   return (await response.json()) as {
     fixtures?: unknown[]
     hiddenTags?: string[]
-    views?: { name: string; position: Vec3; rotation: Vec3; focalLength?: number; focus?: number }[]
+    views?: { name: string; position: Vec3; rotation: Vec3; focalLength?: number; focus?: number; info?: Record<string, string> }[]
   }
 }
 

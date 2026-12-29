@@ -18,8 +18,8 @@ import type { Route } from '../router.js'
 import { createDemoVenue } from '../services/demo.js'
 import { createVenue, deleteVenue, duplicateVenue, getVenue, listVenues, reorderVenues, updateVenue } from '../services/venues.js'
 
-/** Lights, groups and crowd zones copied to another venue arrive in bodies up to this size. */
-const LIGHTS_LIMIT = 1024 * 1024
+/** A venue's lights or cameras, and what is copied to another venue, arrive in bodies up to this size. */
+const LISTS_LIMIT = 1024 * 1024
 
 /** The crowd options a venue gets with its first zones, when it has no crowd yet. */
 const DEFAULT_CROWD: Crowd = { shown: true, density: 0.5, motion: 'sway', intensity: 0.5, zones: [] }
@@ -78,7 +78,7 @@ export const venueRoutes: Route[] = [
     path: '/api/venues/:id/views',
     handler: async ({ req, res, params }) => {
       const { id } = await venueOf(params.id)
-      const { views } = await readBody(req, viewsBody)
+      const { views } = await readBody(req, viewsBody, LISTS_LIMIT)
       sendJson(res, 200, await updateVenue(id, { views }))
     },
   },
@@ -87,7 +87,7 @@ export const venueRoutes: Route[] = [
     path: '/api/venues/:id/fixtures',
     handler: async ({ req, res, params }) => {
       const { id } = await venueOf(params.id)
-      const { fixtures, groups } = await readBody(req, fixturesBody, LIGHTS_LIMIT)
+      const { fixtures, groups } = await readBody(req, fixturesBody, LISTS_LIMIT)
       sendJson(res, 200, await updateVenue(id, { fixtures, ...(groups ? { groups: keepKnownMembers(groups, fixtures) } : {}) }))
     },
   },
@@ -98,7 +98,7 @@ export const venueRoutes: Route[] = [
     path: '/api/venues/:id/append',
     handler: async ({ req, res, params }) => {
       const venue = await venueOf(params.id)
-      const added = await readBody(req, appendBody, LIGHTS_LIMIT)
+      const added = await readBody(req, appendBody, LISTS_LIMIT)
       const fixtures = checked(fixtureListSchema, [...(venue.fixtures ?? []), ...added.fixtures])
       const groups = keepKnownMembers(checked(groupListSchema, [...(venue.groups ?? []), ...added.groups]), fixtures)
       const patch: Partial<Venue> = { fixtures, groups }

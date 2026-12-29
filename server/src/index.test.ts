@@ -198,6 +198,15 @@ test('saved views need unique ids and a finite position and rotation', async () 
   assert.deepEqual((await call<Venue>('PUT', `/venues/${id}/views`, { views: [withLens] })).body.views, [withLens])
 })
 
+test('saved views keep the info on each camera, also when every one of them has long notes', async () => {
+  const { id } = await newVenue()
+  const info = { body: 'Example Cam 4', support: 'Tripod', notes: 'ü'.repeat(500) }
+  const views = Array.from({ length: 100 }, (_, i) => ({ id: `v${i}`, name: 'FOH', position: [0, 1.7, -5], rotation: [0, 0, 0], info }))
+  assert.deepEqual((await call<Venue>('PUT', `/venues/${id}/views`, { views })).body.views, views)
+  const tooLong = { ...views[0], info: { notes: 'x'.repeat(501) } }
+  assert.equal((await call('PUT', `/venues/${id}/views`, { views: [tooLong] })).status, 400)
+})
+
 test('refuses a body that is not JSON or is too large', async () => {
   const { id } = await newVenue()
   assert.equal((await call('PATCH', `/venues/${id}`, '{"name":')).status, 400)

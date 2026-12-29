@@ -69,6 +69,22 @@ test('a saved camera is set in its panel: height over what is below it, rotation
   await expect(page.getByLabel('Height above the surface below')).toHaveValue('2.50')
 })
 
+test('the info on a camera is shown when it is clicked, and typing it moves nothing', async ({ page }) => {
+  await page.getByRole('tab', { name: /Cameras/ }).click()
+  await page.getByRole('button', { name: /From the stage/ }).click()
+  await cameraAtRest(page)
+  const before = rounded(await cameraPosition(page))
+  await page.getByLabel('Operator', { exact: true }).pressSequentially('wasd 1')
+  await page.getByLabel('Notes', { exact: true }).fill('Power from stage left')
+  await expect.poll(async () => (await venueOnServer(page, venueId)).views![2].info).toEqual({ operator: 'wasd 1', notes: 'Power from stage left' })
+  expect(rounded(await cameraPosition(page))).toEqual(before)
+
+  await page.getByRole('button', { name: /Front row/ }).click()
+  await expect(page.getByLabel('Operator', { exact: true })).toHaveValue('')
+  await page.getByRole('button', { name: /From the stage/ }).click()
+  await expect(page.getByLabel('Operator', { exact: true })).toHaveValue('wasd 1')
+})
+
 test('a saved camera is focused on what is clicked, and everything is sharp again when that is turned off', async ({ page }) => {
   const focus = async () => (await venueOnServer(page, venueId)).views![2].focus
   await page.keyboard.press('3') // "From the stage"
