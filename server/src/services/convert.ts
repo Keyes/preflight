@@ -20,6 +20,14 @@ export async function converterVersion(): Promise<string> {
   }
 }
 
+/** Shown as it is in the Venues window, so it leads with what works in the downloaded app, which never has the converter. */
+const NO_CONVERTER = [
+  "This app can't open SketchUp files directly. Export the model as .glb and upload that file instead.",
+  'SketchUp Pro or Studio: File > Export > 3D Model, type "GLTF Binary File (*.glb)".',
+  'SketchUp Go: export OBJ or FBX, import it in Blender (free), and export glTF Binary (.glb) from there.',
+  'Running pre(f)light from source? You can build the converter: see converter/README.md.',
+].join('\n')
+
 /** Runs the native skp2glb converter; writes the GLB atomically. */
 export async function convertSkp(skp: string, glb: string): Promise<void> {
   const tmp = `${glb}.tmp`
@@ -28,12 +36,7 @@ export async function convertSkp(skp: string, glb: string): Promise<void> {
   } catch (err) {
     await rm(tmp, { force: true })
     const { code, stderr, message } = err as NodeJS.ErrnoException & { stderr?: string }
-    throw new Error(
-      code === 'ENOENT'
-        ? 'the SketchUp converter is not built (see "The SketchUp SDK" in converter/README.md), or upload the model as glTF (.glb) instead'
-        : stderr?.trim() || message,
-      { cause: err },
-    )
+    throw new Error(code === 'ENOENT' ? NO_CONVERTER : stderr?.trim() || message, { cause: err })
   }
   await rename(tmp, glb)
 }

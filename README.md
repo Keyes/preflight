@@ -25,11 +25,11 @@ The app is not signed yet, so your computer warns you the first time you open it
 
 Then click **Open the demo club** to look around. To update, quit the app and replace it with the new one: your venues and settings are kept.
 
-The app opens glTF models (`.glb`). To import SketchUp files, or to use pre(f)light on Linux or an Intel Mac, [run it from source](#run-it-from-source).
+The app opens glTF models (`.glb`). For a SketchUp model, [export a `.glb` from SketchUp](docs/guide.md#from-sketchup) and load that. To convert SketchUp files (`.skp`) directly, or to use pre(f)light on Linux or an Intel Mac, [run it from source](#run-it-from-source).
 
 ## Features
 
-- **Your venue:** load a glTF model from Blender and most 3D programs, or a SketchUp file.
+- **Your venue:** load a glTF model (`.glb`), which Blender, SketchUp Pro and most 3D programs export.
 - **Real fixtures:** about 640 from the [Open Fixture Library](https://open-fixture-library.org), with their beam angles, pan/tilt travel and light output.
 
   ![The fixture picker: a search for "robin", filtered to moving heads with zoom, and the data of the chosen fixture](docs/images/fixture-picker.png)
@@ -91,7 +91,7 @@ npm run dev
 Then open http://localhost:5173 and click **Open the demo club**.
 
 - [Running from source](docs/development.md): ports, network access, tests, building the desktop app
-- [The SketchUp SDK](converter/README.md#the-sketchup-sdk): only needed for SketchUp files
+- [The SketchUp SDK](converter/README.md#the-sketchup-sdk): only needed to convert SketchUp files (`.skp`) directly
 - [Architecture](docs/architecture.md): how the code is put together
 - [Engineering guidelines](docs/engineering.md): what a change is reviewed against
 
