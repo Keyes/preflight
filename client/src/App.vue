@@ -57,20 +57,20 @@ const emptyState = computed(() => {
       ? { title: 'No venue open', text: 'Open one of your venues to see it here.', action: 'Open a venue…' }
       : {
           title: 'Start with a venue',
-          text: 'A venue is the room you light: upload its 3D model (glTF .glb, or SketchUp .skp) and hang lights in it. Or try the demo club first.',
+          text: 'A venue is the room you light: upload its 3D model (a .glb file) and hang lights in it. Or try the demo club first.',
           action: 'Create a venue…',
           demo: true,
         }
   if (venue.status === 'error')
     return {
       title: 'The model could not be converted',
-      text: `Something in the SketchUp file of “${venue.name}” stopped the conversion. Try replacing its model, or saving it again from SketchUp.`,
+      text: `The SketchUp file of “${venue.name}” could not be converted. Export the model as .glb from SketchUp and replace it in the Venues window.`,
       action: 'Open Venues…',
     }
   if (venue.status !== 'ready')
     return {
       title: 'This venue has no model yet',
-      text: `Upload a model (.glb, .gltf or .skp) for “${venue.name}” in the Venues window to see it here.`,
+      text: `Upload a model (.glb or .gltf) for “${venue.name}” in the Venues window to see it here.`,
       action: 'Upload a model…',
     }
   return null

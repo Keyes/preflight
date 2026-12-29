@@ -7,4 +7,4 @@ The apps are not signed, so your computer warns about them the first time.
 
 **Updating:** quit the app and replace it with the new one. Your venues and settings are kept outside it.
 
-The apps take glTF models (`.glb`). They cannot convert SketchUp files.
+The apps open glTF models (`.glb`). For a SketchUp model, [export a `.glb` from SketchUp](https://github.com/Keyes/preflight/blob/main/docs/guide.md#from-sketchup) and load that. Only pre(f)light run from source, with the SketchUp SDK, can convert SketchUp files (`.skp`) directly.

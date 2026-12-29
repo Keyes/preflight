@@ -246,8 +246,8 @@ function onListDragLeave(event: DragEvent) {
             <input ref="fileInput" type="file" :accept="MODEL_ACCEPT" :disabled="busy" aria-label="Model file" @change="onFile" />
           </div>
           <p class="hint">
-            A glTF model (.glb, or a .gltf with everything embedded) in meters, as Blender and most 3D programs export it, or a SketchUp file (.skp), which
-            needs the SketchUp converter to be built.
+            A glTF model (.glb, or a .gltf with everything embedded) in meters, as Blender and most 3D programs export it. From SketchUp Pro or Studio, export
+            one with File > Export > 3D Model. A SketchUp file (.skp) itself only works when you run pre(f)light from source and have built its converter.
           </p>
           <button class="primary" type="submit" :disabled="busy || !name.trim() || !file">
             {{ busy ? (converts(file) ? 'Uploading and converting…' : 'Uploading…') : 'Create venue' }}
@@ -259,8 +259,8 @@ function onListDragLeave(event: DragEvent) {
         <p v-if="message" class="error">{{ message }}</p>
         <div v-if="!store.loading && store.venues.length === 0 && !showForm" class="empty">
           <p>
-            No venues yet. Create one from a 3D model of the room (glTF or SketchUp); its lights, groups and camera views are kept with it. Or look around the
-            demo club first: a small club with a stage, a truss rig and 18 lights already hung.
+            No venues yet. Create one from a 3D model of the room (a .glb file); its lights, groups and camera views are kept with it. Or look around the demo
+            club first: a small club with a stage, a truss rig and 18 lights already hung.
           </p>
           <button class="primary" :disabled="addingDemo" @click="addDemo">{{ addingDemo ? 'Opening…' : 'Open the demo club' }}</button>
         </div>
@@ -323,7 +323,7 @@ function onListDragLeave(event: DragEvent) {
                 >
                   Re-convert
                 </button>
-                <button title="Upload a new model for this venue (.glb, .gltf or .skp)" @click="chooseModel(venue)">Replace model…</button>
+                <button title="Upload a new model for this venue (.glb or .gltf)" @click="chooseModel(venue)">Replace model…</button>
                 <button class="danger" @click="askDelete(venue)">Delete…</button>
                 <input
                   :ref="(el) => (replaceInputs[venue.id] = el as HTMLInputElement | null)"
@@ -507,6 +507,7 @@ button.link:hover:not(:disabled) {
 }
 .error {
   margin: 0;
+  white-space: pre-line; /* the answer to a SketchUp file has a line per way out */
   color: var(--danger);
   font-size: 13px;
 }
