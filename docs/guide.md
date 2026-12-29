@@ -98,9 +98,13 @@ The sliders for height, rotation, zoom and focus save as you move them. Fly or d
 
 A 16:9 frame shows what the camera films, which is also what a [screenshot](#screenshots) saves.
 
+![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom and focus beside it](images/camera-frame.png)
+
 ## Fixture library
 
 "Place light" opens a picker with about 640 fixtures from the [Open Fixture Library](https://open-fixture-library.org). A generic moving head is always at the top of the list.
+
+![The fixture picker: a search for "robin", filtered to moving heads with zoom, and the data of the chosen fixture](images/fixture-picker.png)
 
 - **Find:** search by name or manufacturer. Filter by type, by manufacturer and by what a fixture has (pan/tilt, zoom, focus, color, gobo, prism, strobe). Its specs and DMX modes show before you place it.
 - **Real data:** each fixture brings its beam angle range, pan/tilt travel and light output into the preview, and the inspector only offers the controls it has. Fixtures without focus optics get a soft beam edge, softer the wider the beam.
@@ -120,6 +124,9 @@ Fixtures that are not moving heads are simplified:
 - **Set** dimmer, color, zoom, focus, pan and tilt. Focus is the distance at which the beam edge is sharpest; it is softer nearer and farther.
 - **Move and rotate** with a gizmo (G / R). Hold Shift to snap rotation to 5 degrees.
 - **Aim** with T and a click on a surface. With several lights selected, the Spread and Fan sliders then spread the beams out.
+
+  ![Aiming four beams in the demo club: each click on the stage points all of them at that spot](images/aim-lights.gif)
+
 - **Group** a selection with "+ From selection" in the Groups section. Clicking a group selects its lights, in the group's order.
 - **Duplicate, rename and delete** from the right-click menu.
 
