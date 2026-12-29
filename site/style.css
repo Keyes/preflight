@@ -355,6 +355,17 @@ button {
   width: 146.9%;
   margin-left: -46.9%;
 }
+/* white paper would glare on this page, so only the lightbox shows it at full brightness */
+.shot.paper {
+  aspect-ratio: 1724 / 1148;
+}
+.shot.paper img {
+  filter: brightness(0.82);
+}
+.shot.sheet img {
+  width: 107%;
+  margin: -2.4% 0 0 -1.8%;
+}
 .enlarge {
   position: absolute;
   top: 10px;
