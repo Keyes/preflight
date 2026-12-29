@@ -39,9 +39,9 @@ The app opens glTF models (`.glb`). For a SketchUp model, [export a `.glb` from 
 
   ![Aiming four beams in the demo club: each click on the stage points all of them at that spot](docs/images/aim-lights.gif)
 
-- **Camera planning:** save positions with height, zoom and focus, and export 16:9 screenshots.
+- **Camera planning:** save positions with height, zoom and focus, note the gear and operator for the crew, and export 16:9 screenshots.
 
-  ![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom and focus beside it](docs/images/camera-frame.png)
+  ![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom, focus and the info for the crew beside it](docs/images/camera-frame.png)
 
 - **Tech rider import (optional, AI):** draft the lights from a PDF, using your own Anthropic API key. Nothing else needs a key.
 

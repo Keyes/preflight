@@ -102,7 +102,7 @@ The sliders for height, rotation, zoom and focus save as you move them, and the 
 
 A 16:9 frame shows what the camera films, which is also what a [screenshot](#screenshots) saves.
 
-![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom and focus beside it](images/camera-frame.png)
+![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom, focus and the info for the crew beside it](images/camera-frame.png)
 
 ## Fixture library
 
