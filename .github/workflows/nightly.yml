@@ -1,6 +1,6 @@
 name: Nightly
 
-# Publishes main as the pre-release "nightly" every night more than its documentation has changed, in place of the one before.
+# Publishes main as the pre-release "nightly" every night more than its documentation and website has changed, in place of the one before.
 on:
   schedule:
     - cron: '17 2 * * *' # UTC
@@ -24,10 +24,10 @@ jobs:
       - name: Compare main with the last nightly
         id: check
         # The version is the date (2026.12.28): macOS and Windows both want plain numbers. None means nothing to build.
-        # Documentation is not in the app. Without a nightly to compare with, git diff fails, which builds one.
+        # Documentation and the website are not in the app. Without a nightly to compare with, git diff fails, which builds one.
         run: |
-          if git diff --quiet refs/tags/nightly HEAD -- . ':!*.md' ':!docs'; then
-            echo "Nothing but documentation has changed since the last nightly." >> "$GITHUB_STEP_SUMMARY"
+          if git diff --quiet refs/tags/nightly HEAD -- . ':!*.md' ':!docs' ':!site'; then
+            echo "Nothing but documentation and the website has changed since the last nightly." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "version=$(date -u +%Y.%-m.%-d)" >> "$GITHUB_OUTPUT"
           fi

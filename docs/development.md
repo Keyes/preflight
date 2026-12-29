@@ -10,6 +10,7 @@ How to run it, test it, and build the desktop app. For how the code is organized
 - [Tests](#tests)
 - [Where data is stored](#where-data-is-stored)
 - [Updating the fixture catalog](#updating-the-fixture-catalog)
+- [The website](#the-website)
 
 ## Requirements
 
@@ -115,3 +116,11 @@ npm run import-fixtures -w server -- --download
 ```
 
 It clones only the library's `fixtures/` folder into a temp folder and rebuilds the catalog. To use an existing checkout, pass its path instead of `--download`.
+
+## The website
+
+`site/` is the project's page on GitHub Pages: plain HTML and CSS, with no build step. Open `site/index.html` in a browser to see it.
+
+[`website.yml`](../.github/workflows/website.yml) publishes the folder when a change to it reaches `main`. This needs **Settings > Pages > Source: GitHub Actions** in the repository, once.
+
+The pictures are the demo club: `camera-1.jpg` to `camera-4.jpg` are its saved cameras, and `plan.png` is the first of them as a line drawing. The lens, height and tilt over the camera pictures are the values the app shows for those cameras, so change them together.
