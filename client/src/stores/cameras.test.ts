@@ -86,6 +86,23 @@ test('flying away changes nothing that is saved, until it is updated or gone bac
   expect(cameras.moved).toBe(false)
 })
 
+test('info is saved at once and changes nothing else, also after flying away, and moving the camera keeps it', () => {
+  openVenue('v', [table, { ...table, id: 'other' }])
+  const cameras = useCameras()
+  cameras.open('table')
+  fly([1, 1.2, 0])
+  cameras.setInfo({ body: 'Example Cam 4' })
+  cameras.setInfo({ operator: 'Kim' })
+  const info = { body: 'Example Cam 4', operator: 'Kim' }
+  expect(saved()).toEqual([
+    { ...table, info },
+    { ...table, id: 'other' },
+  ])
+  expect(cameras.moved).toBe(true)
+  cameras.update('table')
+  expect(saved()[0]).toMatchObject({ position: [1, 1.2, 0], info })
+})
+
 test('leaving a camera levels the view and gives up its lens; the camera stays as saved', () => {
   openVenue('v', [{ ...table, rotation: [0.1, 1, 0.5] }])
   const cameras = useCameras()

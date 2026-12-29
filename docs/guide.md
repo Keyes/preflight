@@ -37,17 +37,20 @@ Export from Blender with File > Export > glTF 2.0, format "glTF Binary (.glb)", 
 - Lights, cameras and animations in the file are ignored.
 - The file is checked and stored as it is, with no conversion.
 
-### SketchUp (`.skp`), needs the converter
+### From SketchUp
 
-The downloaded app does not have the converter: [run pre(f)light from source](development.md) for these files, and set up [the SketchUp SDK](../converter/README.md#the-sketchup-sdk).
+The downloaded app can't open SketchUp files (`.skp`). Export a `.glb` and upload that:
 
-The converter turns inches into meters and SketchUp's Z-up into Y-up, and keeps materials, textures and tags.
+- **SketchUp Pro or Studio:** File > Export > 3D Model, type "GLTF Binary File (*.glb)" (see [SketchUp's help](https://help.sketchup.com/en/sketchup/working-gltf-files)).
+- **SketchUp Go** has no glTF export. Export OBJ or FBX, import it in [Blender](https://www.blender.org) (free), and export a `.glb` from there as described above. Check the room's size afterwards: the sidebar shows it in meters.
+
+To upload `.skp` files directly, [run pre(f)light from source](development.md) and build the converter with [the SketchUp SDK](../converter/README.md#the-sketchup-sdk) (macOS and Windows only). It turns inches into meters and SketchUp's Z-up into Y-up, and keeps materials, textures and tags.
 
 ### Hiding parts
 
 The Scene tab lists the parts of the model so you can hide some, such as a ceiling in the way.
 
-- For a SketchUp model these are its tags.
+- For a `.skp` file that pre(f)light converted, these are its SketchUp tags.
 - For a glTF model they are its top-level objects (in Blender: the objects that have no parent), or the children of the one object that holds everything when there is only one. Name and group the objects in Blender the way you want to switch them.
 
 ## The window
@@ -93,12 +96,13 @@ Fly through the room with WASD or the arrow keys, Q and E for down and up, Shift
 - rotation about the lens
 - zoom, as the focal length on a full-frame camera
 - focus, with what is nearer or farther blurred as at f/2.8. "Click to focus" focuses on what you click next.
+- info for the crew: camera, lens, support (tripod, clamp), operator, recording settings and notes. It is only text: a lens typed here does not change the zoom.
 
-The sliders for height, rotation, zoom and focus save as you move them. Fly or drag away and the saved camera stays as it was: "Update camera" saves the new place, "Go back" returns to the saved one.
+The sliders for height, rotation, zoom and focus save as you move them, and the info as you type. Fly or drag away and the saved camera stays as it was: "Update camera" saves the new place, "Go back" returns to the saved one.
 
 A 16:9 frame shows what the camera films, which is also what a [screenshot](#screenshots) saves.
 
-![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom and focus beside it](images/camera-frame.png)
+![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom, focus and the info for the crew beside it](images/camera-frame.png)
 
 ## Fixture library
 
@@ -232,6 +236,6 @@ The **?** button in the app lists the keyboard shortcuts too.
 - **Screenshots** take a few seconds at the larger sizes (the view is re-rendered at that size), and very large sizes depend on the GPU.
 - **Shadows:** only 10 lights can cast them at once. Thin shadows in the haze (like table legs far from the light) show as fine grain rather than clean sheets, while large ones (a table, a person) have crisp edges.
 - **Beams** stop at floors, walls and ceilings, but through an opening such as an arch a beam keeps going for its full 25 m length. They cost a few milliseconds per frame (about 4 ms with 13 lights at native resolution on an M1 Pro), more with many overlapping wide beams.
-- **SketchUp files** need the SketchUp SDK, which exists for macOS and Windows only. glTF works everywhere.
+- **SketchUp files** (`.skp`) don't open in the downloaded app: [export a `.glb`](#from-sketchup) instead. Converting them directly takes running from source with the SketchUp SDK, which exists for macOS and Windows only.
 - **glTF models** must be a single file (`.glb`, or `.gltf` with everything embedded). Models compressed with Draco or meshopt load the decoder from Babylon.js's CDN, so they need an internet connection.
 - **No login and no user separation:** anyone who can reach the server can see and change every venue.

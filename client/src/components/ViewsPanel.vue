@@ -67,7 +67,7 @@ function commitRename() {
     v-if="store.current?.status === 'ready'"
     id="views"
     title="Cameras"
-    tip="Fly to a spot and save it with “+ Save current”. A click on a camera looks through it, and the panel on the right sets its height, rotation, zoom and focus. The number keys 1 to 9 open the first nine. Right-click a camera for more."
+    tip="Fly to a spot and save it with “+ Save current”. A click on a camera looks through it, and the panel on the right sets its height, rotation, zoom and focus and keeps notes on its gear and operator. The number keys 1 to 9 open the first nine. Right-click a camera for more."
     :count="store.currentViews.length || undefined"
   >
     <template #actions><button class="link" @click="saveCurrent">+ Save current</button></template>

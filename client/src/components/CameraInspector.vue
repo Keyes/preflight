@@ -21,8 +21,8 @@ import { useCameras } from '../stores/cameras'
 import { useInteraction } from '../stores/interaction'
 import ValueField from './ValueField.vue'
 
-// The saved camera looked through: its height over what is below it, its rotation, zoom and focus. It is moved and aimed
-// in the view itself.
+// The saved camera looked through: its height over what is below it, its rotation, zoom and focus, and what the crew needs
+// to know about it. It is moved and aimed in the view itself.
 
 const cameras = useCameras()
 const interaction = useInteraction()
@@ -30,6 +30,15 @@ const interaction = useInteraction()
 /** Where the focus slider starts on a camera that has everything sharp, meters. */
 const FOCUS_START = 3
 
+const INFO = [
+  { key: 'body', label: 'Camera', example: 'e.g. Sony FX3' },
+  { key: 'lens', label: 'Lens', example: 'e.g. 24-70 mm f/2.8' },
+  { key: 'support', label: 'Support', example: 'e.g. tripod, clamp' },
+  { key: 'operator', label: 'Operator', example: 'Name, or unattended' },
+  { key: 'settings', label: 'Settings', example: 'e.g. 25p, 1/50, 5600 K' },
+] as const
+
+const entered = (event: Event) => (event.target as HTMLInputElement | HTMLTextAreaElement).value || undefined
 const place = (event: Event) => Number((event.target as HTMLInputElement).value)
 /** How many of a length's unit a meter has. */
 const perMeter = (meters: number) => (lengthUnit(meters) === 'cm' ? 100 : 1)
@@ -161,6 +170,22 @@ const sharp = computed(() => {
       <button :class="{ on: interaction.is('focus') }" :aria-pressed="interaction.is('focus')" @click="cameras.toggleFocusClick()">Click to focus</button>
       <button v-if="focus" title="No blur: everything is sharp" @click="cameras.adjust({ focus: undefined })">Turn off</button>
     </div>
+
+    <h3 class="part">Info</h3>
+    <label v-for="{ key, label, example } in INFO" :key="key" class="info">
+      {{ label }}
+      <input type="text" maxlength="80" :placeholder="example" :value="cameras.active.info?.[key]" @input="cameras.setInfo({ [key]: entered($event) })" />
+    </label>
+    <label class="row">
+      Notes
+      <textarea
+        rows="3"
+        maxlength="500"
+        placeholder="Power, cables, what to film"
+        :value="cameras.active.info?.notes"
+        @input="cameras.setInfo({ notes: entered($event) })"
+      />
+    </label>
   </div>
 </template>
 
@@ -232,6 +257,35 @@ input[type='range'] {
   width: 100%;
   margin: 0;
   accent-color: var(--accent);
+}
+.info {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+}
+.info input,
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  padding: 4px 6px;
+  color: inherit;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  font: inherit;
+}
+textarea {
+  resize: vertical;
+}
+.info input:focus,
+textarea:focus {
+  outline: none;
+  border-color: var(--accent);
+}
+.info input::placeholder,
+textarea::placeholder {
+  color: var(--text-muted);
 }
 .scale {
   display: flex;
