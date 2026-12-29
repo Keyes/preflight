@@ -42,8 +42,8 @@ export function sharpRange(focalLength: number, focus: number): [near: number, f
 /** The size on a picture `width` pixels wide of a point blurred to 1 mm on the sensor. */
 export const pixelsPerSensorMm = (width: number) => width / SENSOR_WIDTH
 
-/** What a saved camera is set to, all but its name. Its focal length is known even where an older view has none saved. */
-export type CameraSetup = Omit<CameraView, 'id' | 'name' | 'focalLength'> & { focalLength: number }
+/** What a saved camera is set to, all but its name and info. Its focal length is known even where an older view has none saved. */
+export type CameraSetup = Omit<CameraView, 'id' | 'name' | 'info' | 'focalLength'> & { focalLength: number }
 
 /** What is straight below a camera, and above it. */
 export interface Ground {

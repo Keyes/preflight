@@ -22,6 +22,22 @@ function listWithIds<T extends z.ZodType<{ id: string }>>(item: T, max: number) 
 
 const vec3 = z.tuple([z.number(), z.number(), z.number()])
 
+const infoText = z.string().trim().max(80).optional()
+
+/** What the crew needs to know about a camera and its picture does not show, as free text. */
+const cameraInfoSchema = z.object({
+  /** the camera itself ("Sony FX3") */
+  body: infoText,
+  lens: infoText,
+  /** what holds it ("Tripod", "Clamp on LX2") */
+  support: infoText,
+  operator: infoText,
+  /** what it records with ("25p, 1/50, 5600 K") */
+  settings: infoText,
+  notes: z.string().trim().max(500).optional(),
+})
+export type CameraInfo = z.infer<typeof cameraInfoSchema>
+
 export const cameraViewSchema = z.object({
   id,
   name: nameSchema,
@@ -33,6 +49,7 @@ export const cameraViewSchema = z.object({
   focalLength: z.number().min(1).max(1000).optional(),
   /** how far from the camera the picture is sharp, meters (absent: everything is) */
   focus: z.number().min(0.01).max(1000).optional(),
+  info: cameraInfoSchema.optional(),
 })
 export type CameraView = z.infer<typeof cameraViewSchema>
 export const viewListSchema = listWithIds(cameraViewSchema, 100)

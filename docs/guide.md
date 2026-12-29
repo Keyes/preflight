@@ -93,8 +93,9 @@ Fly through the room with WASD or the arrow keys, Q and E for down and up, Shift
 - rotation about the lens
 - zoom, as the focal length on a full-frame camera
 - focus, with what is nearer or farther blurred as at f/2.8. "Click to focus" focuses on what you click next.
+- info for the crew: camera, lens, support (tripod, clamp), operator, recording settings and notes. It is only text: a lens typed here does not change the zoom.
 
-The sliders for height, rotation, zoom and focus save as you move them. Fly or drag away and the saved camera stays as it was: "Update camera" saves the new place, "Go back" returns to the saved one.
+The sliders for height, rotation, zoom and focus save as you move them, and the info as you type. Fly or drag away and the saved camera stays as it was: "Update camera" saves the new place, "Go back" returns to the saved one.
 
 A 16:9 frame shows what the camera films, which is also what a [screenshot](#screenshots) saves.
 

@@ -1,6 +1,6 @@
 import { computed, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
-import type { CameraView } from '@preflight/shared'
+import type { CameraInfo, CameraView } from '@preflight/shared'
 import { differs, withRoll, type CameraSetup, type Ground } from '../domain/camera'
 import type { CameraState } from '../scene/ViewerCamera'
 import { useInteraction } from './interaction'
@@ -109,6 +109,11 @@ export const useCameras = defineStore('cameras', () => {
     if (save) venues.setViews(venues.currentViews.map((v) => (v.id === id ? { ...v, ...now } : v)))
   }
 
+  /** Saved at once, also while the view is away from the camera: the info is not about where it stands. */
+  function setInfo(change: Partial<CameraInfo>) {
+    venues.setViews(venues.currentViews.map((v) => (v.id === activeId.value ? { ...v, info: { ...v.info, ...change } } : v)))
+  }
+
   function setHeight(meters: number) {
     if (!setup.value || !ground.value) return
     const [x, , z] = setup.value.position
@@ -158,6 +163,7 @@ export const useCameras = defineStore('cameras', () => {
     goBack,
     remove,
     adjust,
+    setInfo,
     setHeight,
     setRoll,
     onMove,
