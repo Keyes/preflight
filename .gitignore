@@ -7,6 +7,8 @@ server/cache
 *.log
 SketchUp_SDK
 client/public/dev
+# the demo on the website, built from client/
+site/demo
 server/data
 # venue models are often someone else's property; keep them out of the repo
 venues/

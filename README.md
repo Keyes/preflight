@@ -4,7 +4,7 @@ Plan stage lighting in 3D: load your venue, hang real fixtures and see their bea
 
 ![The demo club in pre(f)light: washes, front light and crossing beams in haze above a crowd](docs/images/demo-club.png)
 
-It is a **planning tool** first: image quality comes before frame rate, and using it live is a bonus. It runs on your own machine as a desktop app or in the browser, and keeps your venues there. There is no hosted version.
+It is a **planning tool** first: image quality comes before frame rate, and using it live is a bonus. It runs on your own machine as a desktop app or in the browser, and keeps your venues there. There is no hosted version, but you can [try the demo club in your browser](https://keyes.github.io/preflight/demo/) with nothing to install. The demo saves nothing.
 
 ## Download
 

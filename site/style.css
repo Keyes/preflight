@@ -304,10 +304,27 @@ button {
   font-size: 1.375rem;
   line-height: 1.45;
 }
-.intro div {
+.intro > div {
   display: grid;
+  flex: 0 1 460px;
   justify-items: start;
   gap: 12px;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+.actions .button {
+  min-height: 56px;
+}
+.phone {
+  display: none;
+}
+@media (max-width: 700px), (pointer: coarse) {
+  .phone {
+    display: block;
+  }
 }
 
 .shot {

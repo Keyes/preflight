@@ -1,4 +1,5 @@
 import { expect, test } from '@playwright/test'
+import { expectPicture } from './viewer.js'
 
 test('the demo club opens and renders without errors', async ({ page }) => {
   test.setTimeout(180_000) // room for the slow loading below
@@ -21,31 +22,6 @@ test('the demo club opens and renders without errors', async ({ page }) => {
   // With the full look, drawn in software, this can take longer than the usual 30 s on a slow CI computer.
   await expect(page.getByText('Loading venue…')).toBeHidden({ timeout: 90_000 })
 
-  // The picture is more than one flat color: the room and its lights were drawn.
-  await expect
-    .poll(
-      () =>
-        page.evaluate(() => {
-          const view = document.querySelector('canvas')
-          const sample = document.createElement('canvas')
-          sample.width = 64
-          sample.height = 36
-          const ctx = sample.getContext('2d')
-          if (!view || !ctx) return 0
-          ctx.drawImage(view, 0, 0, sample.width, sample.height)
-          const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data
-          let darkest = 765
-          let brightest = 0
-          for (let i = 0; i < pixels.length; i += 4) {
-            const sum = pixels[i] + pixels[i + 1] + pixels[i + 2]
-            darkest = Math.min(darkest, sum)
-            brightest = Math.max(brightest, sum)
-          }
-          return brightest - darkest
-        }),
-      { message: 'the view should show the venue, not one flat color' },
-    )
-    .toBeGreaterThan(60)
-
+  await expectPicture(page)
   expect(errors).toEqual([])
 })

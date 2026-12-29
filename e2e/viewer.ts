@@ -37,6 +37,34 @@ export async function openDemoClub(page: Page): Promise<string> {
   return id
 }
 
+/** Waits until the picture is more than one flat color: the room and its lights were drawn. */
+export async function expectPicture(page: Page) {
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const view = document.querySelector('canvas')
+          const sample = document.createElement('canvas')
+          sample.width = 64
+          sample.height = 36
+          const ctx = sample.getContext('2d')
+          if (!view || !ctx) return 0
+          ctx.drawImage(view, 0, 0, sample.width, sample.height)
+          const pixels = ctx.getImageData(0, 0, sample.width, sample.height).data
+          let darkest = 765
+          let brightest = 0
+          for (let i = 0; i < pixels.length; i += 4) {
+            const sum = pixels[i] + pixels[i + 1] + pixels[i + 2]
+            darkest = Math.min(darkest, sum)
+            brightest = Math.max(brightest, sum)
+          }
+          return brightest - darkest
+        }),
+      { message: 'the view should show the venue, not one flat color' },
+    )
+    .toBeGreaterThan(60)
+}
+
 /** What Viewer.vue puts on `window` in development, as far as the tests use it (`window as unknown as DevWindow`). */
 export interface DevWindow {
   __scene: {

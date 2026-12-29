@@ -1,5 +1,8 @@
 import type { Atmosphere, CameraView, CatalogFile, Crowd, CrowdZone, DraftResult, Fixture, FixtureGroup, RiderFile, Similarity, Venue } from '@preflight/shared'
 
+/** Whether this is the demo on the website, which has no server: api.demo.ts takes the place of this file there. */
+export const DEMO: boolean = false
+
 /** What the server, or the dev proxy in front of it, answers with when a request fails. */
 interface Failure {
   error?: string
@@ -99,7 +102,7 @@ export const createVenue = (name: string) =>
   })
 
 /** The model files a venue can be made from, for file inputs. */
-export const MODEL_ACCEPT = '.skp,.glb,.gltf'
+export const MODEL_ACCEPT: string = '.skp,.glb,.gltf'
 
 /** Uploads a model (.skp, which the server converts, or .glb / self-contained .gltf) and returns the updated venue. */
 export async function uploadModel(id: string, file: File): Promise<Venue> {

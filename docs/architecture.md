@@ -55,6 +55,7 @@ Arrows point from the code that imports to the code it uses.
 | `converter/` | The native SketchUp-to-GLB program, only needed for SketchUp files (see [its README](../converter/README.md)). |
 | `samples/` | The demo club (`demo-club.glb` and `demo-club.json`), made by `npm run demo-venue -w server` from `server/src/tools/demoVenue.ts`. The model is original and covered by the project's license. |
 | `e2e/` | The browser tests. |
+| `site/` | The website, and the demo once it is built (`site/demo/`, git-ignored). |
 
 ## The client
 
@@ -67,9 +68,20 @@ Arrows point from the code that imports to the code it uses.
 | Stores | `stores/` (14 Pinia stores) | What the app knows: venues, the lights of the open venue with selection and undo, the fixture catalog and its profiles, crowd, rider import, the saved camera looked through (`cameras`), settings, layout, and what the next click in the view does (`interaction`). Every part of a venue they change goes to the server through one autosave (`autosave.ts`). What they need from the view (the ceiling height, aiming, the ground under a camera) they ask through the viewer store (`viewer.ts`). | domain, `api.ts`, `shared/`; scene types only (`CameraState`, `RotationReadout`, `AimResult`) |
 | Scene | `scene/` | Babylon, one controller per job, each a class that builds its objects, takes plain data and callbacks (no stores) and has a `dispose`: `FixtureRig` (lights, beams, shadows, gobos), `Crowd`, `ViewerCamera` (walking, jumps, the field of view, the pose remembered per venue), `VenueModel` (loading, parts, everything about what is under the pointer), `Look` (post-processing, focus blur, fog, room light), `SelectionGizmo`, `AimCursor`, `ZoneOutlines`, `RiderPlanView`, `RiderMarkers`. Beside them the flat floor plan for paper (`floorPlan.ts`), the beam shader, gobo patterns, fixture body models, adaptive render size, screenshots, and plain maths (`planClutter.ts`, aiming). | domain, `shared/` |
 | Domain | `domain/` | Rules and maths about lights, crowds and venues, with no Vue, Pinia or Babylon: fixture profiles (what a catalog fixture can do), fixture bodies (kind, size, lens), gobo patterns, the crowd model, the venue check, the undo history, the light limits, a saved camera's lens, height and rotation, the maths of a drawn plan (`plan.ts`), the export's lists (`exportLists.ts`), atmosphere defaults. | `shared/` |
-| API | `api.ts` | One function per endpoint. | `shared/` |
+| API | `api.ts` | One function per endpoint. In [the demo on the website](#the-demo-on-the-website), `api.demo.ts` takes its place. | `shared/` |
 
 The `venues` store is the hub: it holds every venue record, and the `rig`, `crowd` and `rider` stores work on parts of the open one (`venues.current.fixtures`, `.groups`, `.crowd`). Settings, layout, the open venue, camera positions and the vision API key are kept in the browser's `localStorage`; everything else is saved on the server.
+
+### The demo on the website
+
+The [website](development.md#the-website) has a demo of the client that runs without a server: `npm run build:demo -w client` builds it with `api.demo.ts` in the place of `api.ts` (an alias in `client/vite.config.ts`).
+
+- `api.demo.ts` offers the same functions, which a line in its test checks. It holds one venue, the demo club from `samples/`, and reads the catalog from files beside the page.
+- Its saves do nothing, and its uploads and everything else that needs the server fail with a message. No code that calls `/api` is in that build.
+- The build also takes `localStorage` away, so nothing outlives a reload. Code that uses it has to work without it, as it does in a browser that blocks it.
+- `DEMO`, which both files export, is how a component leaves out what the demo cannot do.
+
+A new function in `api.ts` needs its counterpart in `api.demo.ts`.
 
 ## The server
 
