@@ -38,14 +38,21 @@ test('a camera from the list shows its picture and its values, and opens large w
   await expect(large).toBeHidden()
 })
 
-test('an app screenshot opens without the camera overlay and closes with its button', async ({ page }) => {
-  await page.getByRole('button', { name: 'Enlarge the fixture picker' }).click()
-  const large = page.getByRole('dialog')
-  await expect(large.locator('img')).toHaveAttribute('src', 'images/fixture-picker.jpg')
-  await expect(large.locator('.monitor')).toHaveCount(0)
-  await large.getByRole('button', { name: 'Close' }).click()
-  await expect(large).toBeHidden()
-})
+for (const [name, file] of [
+  ['fixture picker', 'fixture-picker'],
+  ['light settings', 'light-settings'],
+  ['Export window', 'export'],
+  ['camera sheet', 'camera-sheet'],
+])
+  test(`the ${name} opens large without the camera overlay and closes with its button`, async ({ page }) => {
+    await page.getByRole('button', { name: `Enlarge the ${name}` }).click()
+    const large = page.getByRole('dialog')
+    await expect(large.locator('img')).toHaveAttribute('src', `images/${file}.jpg`)
+    await expect.poll(() => large.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0)
+    await expect(large.locator('.monitor')).toHaveCount(0)
+    await large.getByRole('button', { name: 'Close' }).click()
+    await expect(large).toBeHidden()
+  })
 
 for (const width of [360, 820, 2560])
   test(`nothing is wider than the page at ${width} px, and the content stops at 1280 px`, async ({ page }) => {
