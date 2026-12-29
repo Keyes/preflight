@@ -38,6 +38,15 @@ await build({
   // ws is CommonJS and requires Node's modules, which an ES module bundle has no `require` for
   banner: { js: "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url);" },
 })
+// the window's preload script, beside it: Electron runs it in a sandbox, which takes CommonJS only
+await build({
+  entryPoints: [join(ROOT, 'desktop/src/preload.ts')],
+  outfile: join(STAGE, 'server/dist/desktop/preload.cjs'),
+  bundle: true,
+  platform: 'node',
+  format: 'cjs',
+  external: ['electron'],
+})
 
 const canvasBinary = `node_modules/@napi-rs/canvas-${process.platform}-${process.arch}${process.platform === 'win32' ? '-msvc' : ''}`
 await Promise.all([

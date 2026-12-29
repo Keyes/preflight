@@ -1,5 +1,9 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "ignoreExportsUsedInFile": true,
-  "playwright": { "config": ["e2e/playwright.config.ts"] }
+  "playwright": { "config": ["e2e/playwright.config.ts"] },
+  "workspaces": {
+    ".": {},
+    "desktop": { "entry": ["src/main.ts", "src/preload.ts"] }
+  }
 }

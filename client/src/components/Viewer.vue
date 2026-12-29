@@ -4,6 +4,7 @@
 // them in watchers, turns their callbacks and the clicks in the view into store actions, and disposes them.
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { Color4, Engine, FromHalfFloat, PointerEventTypes, Scene, Texture, Vector3, type DepthRenderer, type PointerInfo } from '@babylonjs/core'
+import type { CameraView } from '@preflight/shared'
 import { fovLens } from '../domain/camera'
 import { crowdAbsorbers } from '../domain/crowdModel'
 import { MAX_REGULAR_LIGHTS } from '../domain/limits'
@@ -12,11 +13,12 @@ import { solveAim } from '../scene/aim'
 import { AimCursor } from '../scene/AimCursor'
 import { Crowd as CrowdScene } from '../scene/Crowd'
 import { FixtureRig } from '../scene/FixtureRig'
+import { drawFloorPlan } from '../scene/floorPlan'
 import { Look } from '../scene/Look'
 import { QualityGovernor } from '../scene/quality'
 import { RiderMarkers } from '../scene/RiderMarkers'
 import { RiderPlanView } from '../scene/RiderPlanView'
-import { captureCanvas, planShot, shotFov } from '../scene/screenshot'
+import { captureCanvas, planShot, shotFov, type ShotSize } from '../scene/screenshot'
 import { SelectionGizmo } from '../scene/SelectionGizmo'
 import { mountOnSurface, VenueModel } from '../scene/VenueModel'
 import { insidePose, overviewPose, ViewerCamera, type Bounds } from '../scene/ViewerCamera'
@@ -142,10 +144,16 @@ onMounted(() => {
     inside: () => {
       if (model?.bounds) walkCamera?.goTo(insidePose(model.bounds, floorUnderMiddle(model.bounds)))
     },
-    freeLens: () => fovLens(shotFov((settings.fov * Math.PI) / 180, canvas.value!)),
+    freeLens,
     groundAt: (point) => model?.groundAt(point) ?? null,
     planShot: (scale) => planShot(engine!, canvas.value!, scale),
     screenshot,
+    cameraPicture,
+    floorPlan: (floorY) => {
+      const mounts = rig.fixtures.filter((f) => f.mount === 'hanging').map((f) => f.position[1])
+      return drawFloorPlan(scene!, model!, floorY, mounts)
+    },
+    beams: () => new Map((fixtureRig?.aimable(rig.fixtures) ?? []).map(({ fixture, beam }) => [fixture.id, beam.asArray()])),
     ceilingAt: (x, z) => model?.surfaceAbove(x, 0.3, z, 40) ?? null,
     aim: (fixtures, point, options) => solveAim(fixtureRig?.aimable(fixtures) ?? [], new Vector3(...point), options),
   }
@@ -463,13 +471,37 @@ watch(
   { deep: true },
 )
 
-// --- screenshots -------------------------------------------------------------------------------------
+// --- screenshots and what an export shows --------------------------------------------------------------
 
-/** Renders the current view offscreen at `scale` times its size, without selection outline or gizmo. */
+/** The current view as a PNG at `scale` times its size. */
 async function screenshot(scale: number) {
+  if (!engine) throw new Error('viewer not ready')
+  const size = planShot(engine, canvas.value!, scale)
+  return { blob: await capture(size, 'image/png'), ...size }
+}
+
+const freeLens = () => fovLens(shotFov((settings.fov * Math.PI) / 180, canvas.value!))
+
+/** Looks through a saved camera for one picture, then puts the view back. */
+async function cameraPicture(view: CameraView) {
+  if (!walkCamera) throw new Error('viewer not ready')
+  const pose = walkCamera.state()
+  walkCamera.setRemembering(false) // a passing look, not a move of the camera that is on
+  walkCamera.goTo(view, false)
+  setLens(view.focalLength ?? freeLens(), view.focus)
+  try {
+    return await capture({ width: 1600, height: 900 }, 'image/jpeg')
+  } finally {
+    walkCamera.goTo(pose, false)
+    setLens(cameras.setup?.focalLength, cameras.setup?.focus)
+    walkCamera.setRemembering(true)
+  }
+}
+
+/** Renders the current view at `size`, without selection outline or gizmo. */
+async function capture(size: ShotSize, type: 'image/png' | 'image/jpeg') {
   if (!engine || !walkCamera || !fixtureRig || !look) throw new Error('viewer not ready')
   const { camera } = walkCamera
-  const size = planShot(engine, canvas.value!, scale)
   const selected = [...rig.selectedIds]
   fixtureRig.setSelected([])
   selection?.hide()
@@ -480,7 +512,7 @@ async function screenshot(scale: number) {
   const fov = camera.fov
   camera.fov = shotFov(fov, canvas.value!)
   try {
-    return { blob: await captureCanvas(engine, canvas.value!, size), ...size }
+    return await captureCanvas(engine, canvas.value!, size, type)
   } finally {
     restoreLook()
     camera.fov = fov
@@ -552,10 +584,14 @@ watch(
   () => [cameras.setup?.focalLength ?? null, cameras.setup?.focus ?? null] as const,
   ([focalLength, distance]) => {
     quality?.touch()
-    walkCamera?.setLens(focalLength)
-    look?.setFocus(focalLength && distance ? { focalLength, distance } : null)
+    setLens(focalLength, distance)
   },
 )
+
+function setLens(focalLength?: number | null, distance?: number | null) {
+  walkCamera?.setLens(focalLength ?? null)
+  look?.setFocus(focalLength && distance ? { focalLength, distance } : null)
+}
 
 // the crowd
 watch(

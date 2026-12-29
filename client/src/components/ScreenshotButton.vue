@@ -3,6 +3,7 @@ import { ref } from 'vue'
 import { useViewer } from '../stores/viewer'
 import { useSettings } from '../stores/settings'
 import { useVenues } from '../stores/venues'
+import { downloadBlob, fileName } from './download'
 
 const viewer = useViewer()
 const settings = useSettings()
@@ -18,13 +19,6 @@ function say(text: string, error = false) {
   clearTimer = setTimeout(() => (message.value = null), error ? 6000 : 3500)
 }
 
-const stamp = () => new Date().toISOString().slice(0, 19).replace(/[-:]/g, '').replace('T', '-')
-const slug = (text: string) =>
-  text
-    .trim()
-    .replace(/[^\w-]+/g, '_')
-    .replace(/^_+|_+$/g, '') || 'preflight'
-
 async function shoot() {
   if (busy.value || !viewer.api) return
   busy.value = true
@@ -32,26 +26,13 @@ async function shoot() {
     // Let the busy state paint before the GPU work blocks the main thread for a moment.
     await new Promise((resolve) => requestAnimationFrame(() => resolve(null)))
     const { blob, width, height } = await viewer.api.screenshot(settings.screenshotScale)
-    downloadBlob(blob, `${slug(venues.current?.name ?? '')}-${stamp()}.png`)
+    downloadBlob(blob, `${fileName(venues.current?.name)}.png`)
     say(`Saved ${width} × ${height} px`)
   } catch (e) {
     say(`Screenshot failed: ${(e as Error).message}`, true)
   } finally {
     busy.value = false
   }
-}
-
-/** Saves the picture as a file, the way a browser downloads a link. */
-function downloadBlob(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = filename
-  document.body.appendChild(link)
-  link.click()
-  link.remove()
-  // Give the browser a moment to start the download before releasing the data.
-  setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }
 </script>
 

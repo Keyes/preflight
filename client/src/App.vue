@@ -5,6 +5,7 @@ import CameraFrame from './components/CameraFrame.vue'
 import CameraInspector from './components/CameraInspector.vue'
 import CrowdPanel from './components/CrowdPanel.vue'
 import EditBar from './components/EditBar.vue'
+import ExportWindow from './components/ExportWindow.vue'
 import FixtureInspector from './components/FixtureInspector.vue'
 import FixturePicker from './components/FixturePicker.vue'
 import FpsCounter from './components/FpsCounter.vue'
@@ -114,6 +115,7 @@ onMounted(async () => {
         <button @click="look('overview')">Overview</button>
         <button @click="look('inside')">Inside</button>
         <ScreenshotButton />
+        <button :disabled="loading || riderImport.open" title="Plans, lists and camera pages as PDF and CSV" @click="layout.exportOpen = true">Export…</button>
         <CrowdPanel />
         <HelpPanel />
         <SettingsPanel />
@@ -125,6 +127,7 @@ onMounted(async () => {
       <VenuesWindow v-if="store.windowOpen" />
       <TransferLights v-if="transfer.open" />
       <RiderImport v-if="riderImport.open" />
+      <ExportWindow v-if="layout.exportOpen && url" />
       <div v-if="loading" class="overlay">Loading venue…</div>
       <div v-else-if="loadError" class="overlay error">Could not load venue: {{ loadError }}</div>
       <!-- Nothing to show yet: say why, and what to do next. -->
@@ -307,8 +310,12 @@ body,
   padding: 5px 10px;
   cursor: pointer;
 }
-.toolbar button:hover {
+.toolbar button:hover:not(:disabled) {
   background: var(--selected);
+}
+.toolbar button:disabled {
+  color: var(--text-disabled);
+  cursor: default;
 }
 .dock {
   position: relative;

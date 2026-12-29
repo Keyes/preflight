@@ -1,3 +1,4 @@
+import { readFile } from 'node:fs/promises'
 import { expect, test, type Page } from '@playwright/test'
 import {
   cameraAtRest,
@@ -239,6 +240,31 @@ test('a screenshot is the view as a PNG of the size asked for', async ({ page })
   expect(shot.type).toBe('image/png')
   expect(shot.bytes).toBeGreaterThan(10_000)
   expect(shot.width / shot.height).toBeCloseTo(16 / 9, 1)
+})
+
+test('the export gives the lists as CSV, and a PDF with both plans, the fixture list and a page for each camera', async ({ page }) => {
+  test.setTimeout(300_000) // a picture through each camera, drawn in software
+  await cameraAtRest(page)
+  const before = rounded(await cameraPosition(page))
+  await page.getByRole('button', { name: 'Export…' }).click()
+  const csv = async (name: string) => {
+    const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name }).click()])
+    return (await readFile(await download.path(), 'utf8')).trim().split('\r\n')
+  }
+  const lights = await csv('Fixtures (CSV)')
+  expect(lights).toHaveLength(1 + 18)
+  expect(lights[1]).toBe('1,Wash 1,Chauvet Professional Rogue R1 Wash,21-channel,,,,5.86,-5,-5,161,5.9')
+  expect((await csv('Cameras (CSV)'))[3]).toContain('3,From the stage,,,,,,,1.8,Stage,0,2.8,-6.6')
+
+  await page.getByRole('button', { name: 'Save PDF' }).click()
+  await expect(page.getByRole('button', { name: 'Save PDF' })).toBeEnabled({ timeout: 240_000 })
+  const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
+  const widths = [...pdf.matchAll(/\/MediaBox ?\[0 0 (\d+)/g)].map((m) => Number(m[1]))
+  expect(widths.sort()).toEqual([1191, 1191, 841, 841, 841, 841, 841]) // points: A3 and A4, both landscape
+
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('dialog', { name: 'Export' })).toBeHidden()
+  expect(rounded(await cameraPosition(page))).toEqual(before) // the view is back where it was
 })
 
 test('the rider wizard looks down on the plan, takes venue points from clicks, and previews the lights it would add', async ({ page }) => {
