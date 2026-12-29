@@ -98,7 +98,7 @@ The browser tests open the demo club in a headless Chromium, check that it rende
 
 Each venue is a folder `server/data/venues/<id>/` (git-ignored):
 
-- `venue.json`: name, order, saved cameras, fixtures, haze and room light. Fixture parameters are normalized values from 0 to 1, like DMX channels, which keeps the door open for live DMX input.
+- `venue.json`: name, order, saved cameras with their info for the crew, fixtures, haze and room light. Fixture parameters are normalized values from 0 to 1, like DMX channels, which keeps the door open for live DMX input.
 - `model.glb`: the model the viewer loads, either a glTF upload as it was uploaded or a converted SketchUp upload.
 - `model.skp`: the uploaded file, for SketchUp venues. Uploading an identical file again skips the conversion, unless the converter has been rebuilt since.
 
