@@ -43,6 +43,7 @@ The app opens glTF models (`.glb`). To import SketchUp files, or to use pre(f)li
 
   ![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom and focus beside it](docs/images/camera-frame.png)
 
+- **Export:** a light plan and a camera plan to scale, a fixture list with totals and a page for each camera as PDF, and the lists as CSV.
 - **Tech rider import (optional, AI):** draft the lights from a PDF, using your own Anthropic API key. Nothing else needs a key.
 
 The [user guide](docs/guide.md) covers all of it, including [how to export a venue model](docs/guide.md#venue-models).

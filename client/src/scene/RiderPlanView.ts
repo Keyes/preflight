@@ -2,7 +2,7 @@ import type { VenueModel } from './VenueModel'
 import type { Bounds, CameraState, ViewerCamera } from './ViewerCamera'
 
 /** The model is cut away this far over the floor, like an architect's plan, which shows the walls and what stands on the floor. */
-const PLAN_CUT = 2.2
+export const PLAN_CUT = 2.2
 const PLAN_FOV = (50 * Math.PI) / 180
 
 /** Where the camera hangs over the venue for the plan view, and how the view is shifted to clear the wizard. */
@@ -72,9 +72,7 @@ export class RiderPlanView {
     const bounds = this.model.bounds
     if (!bounds || this.fit) return false
     const camera = this.walk.camera
-    const center = bounds.min.add(bounds.max).scale(0.5)
-    // the floor: the first surface met going up from below the model (a ray down from above would meet the roof)
-    const floorY = this.model.surfaceAbove(center.x, bounds.min.y - 1, center.z, bounds.max.y - bounds.min.y + 2) ?? bounds.min.y
+    const floorY = this.model.floorY ?? bounds.min.y
     // look along an axis of the venue: the nearest quarter turn to where the camera looks now
     const yaw = Math.round(camera.rotation.y / (Math.PI / 2)) * (Math.PI / 2)
     this.fit = { ...fitPlan(bounds, floorY, view), yaw }

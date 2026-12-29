@@ -1,7 +1,8 @@
 import { shallowRef } from 'vue'
 import { defineStore } from 'pinia'
-import type { Fixture } from '@preflight/shared'
+import type { CameraView, Fixture } from '@preflight/shared'
 import type { Ground } from '../domain/camera'
+import type { FloorPlan } from '../domain/plan'
 import type { AimOptions, AimResult } from '../scene/aim'
 import type { CameraState } from '../scene/ViewerCamera'
 
@@ -23,6 +24,12 @@ export interface ViewerApi {
   planShot(scale: number): { width: number; height: number }
   /** Renders a clean (no selection outline or gizmo) PNG of the current view at `scale` times its size. */
   screenshot(scale: number): Promise<{ blob: Blob; width: number; height: number }>
+  /** The picture through a saved camera, 1600 x 900, as a JPEG. The view is back where it was afterwards. */
+  cameraPicture(view: CameraView): Promise<Blob>
+  /** The venue from straight above, to scale, with the floor at `floorY` or, for null, where it is found; null when there is no model. */
+  floorPlan(floorY: number | null): Promise<FloorPlan | null>
+  /** Which way each light's beam points, in world space, by the light's id. */
+  beams(): Map<string, [number, number, number]>
   /** The height of the first surface above a spot, from 0.3 m over the floor: the ceiling's underside, or whatever hangs there. */
   ceilingAt(x: number, z: number): number | null
   /** How to point these lights at a spot (see scene/aim.ts): what to change on each, and which cannot reach it. */

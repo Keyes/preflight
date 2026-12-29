@@ -1,5 +1,5 @@
 import { join } from 'node:path'
-import { app, BrowserWindow, dialog, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
 
 // Fixed, because the browser keeps settings and camera positions per address: another port would start without them, so never change it.
 // Not the server's usual 3001, so the app and a development server can run side by side.
@@ -12,7 +12,13 @@ const LAST_SAVE_MS = 1500
 let window: BrowserWindow | undefined
 
 function openWindow() {
-  const win = new BrowserWindow({ width: 1440, height: 900, minWidth: 900, minHeight: 600, webPreferences: { backgroundThrottling: false } })
+  const win = new BrowserWindow({
+    width: 1440,
+    height: 900,
+    minWidth: 900,
+    minHeight: 600,
+    webPreferences: { backgroundThrottling: false, preload: join(import.meta.dirname, 'preload.cjs') },
+  })
   window = win
 
   // The window only ever shows the app: links open in the browser, and a file dropped beside an upload field does nothing.
@@ -46,6 +52,7 @@ async function start() {
   // shortcut: the server shares the app's main process, so drawing a large rider page can freeze the window for a moment;
   // move it to a process of its own if that gets in the way
   await import('../../server/src/index.js') // reads the environment set above, and resolves once it listens
+  ipcMain.handle('print-to-pdf', (event) => event.sender.printToPDF({ preferCSSPageSize: true, printBackground: true }))
   await openWindow()
 }
 
