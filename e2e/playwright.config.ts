@@ -6,6 +6,8 @@ import { defineConfig } from '@playwright/test'
 // Ports of their own, so the tests never talk to a pre(f)light you have running.
 const SERVER_PORT = 3199
 const CLIENT_PORT = 5199
+/** where the website is served with the demo in it, as plain files (see demo.spec.ts) */
+export const SITE_PORT = 5198
 
 // The server keeps its venues in a scratch folder, so the tests start from no venues and never touch yours. Only the
 // name is chosen here (the server makes the folder), since other tools load this file too; it is set once and inherited
@@ -40,6 +42,11 @@ export default defineConfig({
       cwd: '..',
       env: { PORT: String(SERVER_PORT) },
       url: `http://localhost:${CLIENT_PORT}`,
+    },
+    {
+      command: `npm run build:demo -w client && npm run preview:demo -w client -- --port ${SITE_PORT} --strictPort`,
+      cwd: '..',
+      url: `http://localhost:${SITE_PORT}/preflight/demo/`,
     },
   ],
 })

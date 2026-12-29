@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
+import { DEMO } from '../api'
 import { useAutosave } from '../stores/autosave'
 import { useCrowd } from '../stores/crowd'
 import { useLayout, type SidebarTab } from '../stores/layout'
@@ -41,11 +42,12 @@ const sizeText = computed(() =>
     </header>
 
     <!-- The venue is the project: everything below belongs to it, and the Venues window is where projects are managed. -->
-    <button class="project" title="Switch, create or manage venues" @click="store.windowOpen = true">
+    <button class="project" :disabled="DEMO" :title="DEMO ? undefined : 'Switch, create or manage venues'" @click="store.windowOpen = true">
       <span class="label">Venue</span>
       <span class="title">
         <span class="name">{{ store.current?.name ?? (store.loading ? 'Loading…' : 'No venue yet') }}</span>
         <svg
+          v-if="!DEMO"
           viewBox="0 0 24 24"
           width="14"
           height="14"
@@ -64,6 +66,11 @@ const sizeText = computed(() =>
         {{ store.current.status === 'error' ? 'conversion failed' : 'no model yet' }}
       </span>
     </button>
+    <p v-if="DEMO" class="demo">
+      <b>This is the demo.</b> Nothing you change is saved: reload the page to start over. Your own venues and tech riders need the app.
+      <a href="../#download" target="_blank">Download the app</a>
+      <b class="narrow">Turn your phone sideways to see the stage.</b>
+    </p>
     <p v-if="check" class="size" :class="{ warn: check.warnings.length }">
       <span>{{ sizeText }}</span>
       <InfoTip v-if="check.warnings.length" :text="check.warnings.join(' ')" label="Problems with this venue's scale or position" />
@@ -137,9 +144,33 @@ h1 {
   border-radius: 6px;
   cursor: pointer;
 }
-.project:hover {
+.project:disabled {
+  cursor: default;
+}
+.project:hover:not(:disabled) {
   background: var(--tint-surface-hover);
   border-color: var(--tint-border-hover);
+}
+.demo {
+  margin: 0;
+  padding: 9px 12px;
+  font-size: 13px;
+  color: var(--text-2);
+  border: 1px solid var(--caution);
+  border-radius: 6px;
+}
+.demo a {
+  color: var(--accent-text);
+}
+.demo .narrow {
+  display: none;
+}
+@media (max-width: 600px) {
+  /* the sidebar and the inspector leave no room for the view */
+  .demo .narrow {
+    display: block;
+    margin-top: 6px;
+  }
 }
 .size {
   display: flex;

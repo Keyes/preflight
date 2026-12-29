@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
 import type { Fixture } from '@preflight/shared'
+import { DEMO } from '../api'
 import { keysFor, MOD } from '../input/keymap'
 import { useInteraction } from '../stores/interaction'
 import { useRider } from '../stores/rider'
@@ -34,7 +35,7 @@ function typeName(f: Fixture) {
 /** The ⋯ menu beside "+ Place light": the other ways lights come in. */
 const moreMenu = ref<{ x: number; y: number } | null>(null)
 const moreItems = computed<MenuItem[]>(() => [
-  { label: 'Import tech rider…', action: () => void riderImport.show() },
+  ...(DEMO ? [] : [{ label: 'Import tech rider…', action: () => void riderImport.show() }]),
   ...(store.venues.length > 1 ? [{ label: 'Import from another venue…', action: () => transfer.openImport() }] : []),
 ])
 function openMore(event: MouseEvent) {
@@ -137,7 +138,7 @@ function commitRename(id: string, value: string) {
       >
         {{ interaction.is('place') ? 'Cancel' : '+ Place light' }}
       </button>
-      <button class="more" title="More ways to add lights" aria-label="More ways to add lights" aria-haspopup="menu" @click="openMore">
+      <button v-if="moreItems.length" class="more" title="More ways to add lights" aria-label="More ways to add lights" aria-haspopup="menu" @click="openMore">
         <svg viewBox="0 0 24 24" width="15" height="15" fill="currentColor" aria-hidden="true">
           <circle cx="5" cy="12" r="1.8" />
           <circle cx="12" cy="12" r="1.8" />
@@ -171,7 +172,9 @@ function commitRename(id: string, value: string) {
     </ul>
 
     <p v-if="!rig.fixtures.length" class="hint">
-      No lights yet. “+ Place light” picks one from the fixture library; the ⋯ menu imports a tech rider or lights from another venue.
+      No lights yet. “+ Place light” picks one from the fixture library{{
+        moreItems.length ? '; the ⋯ menu imports a tech rider or lights from another venue' : ''
+      }}.
     </p>
 
     <ContextMenu v-if="menu" :x="menu.x" :y="menu.y" :items="menuItems(menu.id)" @close="menu = null" />

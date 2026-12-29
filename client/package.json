@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vue-tsc --noEmit && vite build",
+    "build:demo": "vite build --mode demo",
+    "preview:demo": "vite preview --mode demo --outDir ../site --base /preflight/",
     "test": "vitest run"
   },
   "dependencies": {

@@ -93,7 +93,7 @@ How a release is made is in [CONTRIBUTING.md](../CONTRIBUTING.md#releasing-the-d
 | `npm run test:e2e` | Browser tests. Install the browser once with `npx playwright install chromium`. |
 | `npm run check` | Everything CI runs except the browser tests: formatting, lint, unused code, type checks, unit tests and the client build. |
 
-The browser tests open the demo club in a headless Chromium, check that it renders, and use the view as a person would (moving the camera, selecting and aiming lights, placing one, drawing a crowd zone, the rider wizard's plan view). They fail on any error the page logs. They start their own server and client on ports 3199 and 5199, with a scratch data folder, so your venues are never touched.
+The browser tests open the demo club in a headless Chromium, check that it renders, and use the view as a person would (moving the camera, selecting and aiming lights, placing one, drawing a crowd zone, the rider wizard's plan view). Another opens the website and its demo from plain files, with no server behind them. They fail on any error the page logs. They start their own server and client on ports 3199 and 5199, with a scratch data folder, so your venues are never touched, and serve the website on port 5198.
 
 ## Where data is stored
 
@@ -121,6 +121,15 @@ It clones only the library's `fixtures/` folder into a temp folder and rebuilds 
 
 `site/` is the project's page on GitHub Pages: plain HTML and CSS, with no build step. Open `site/index.html` in a browser to see it.
 
-[`website.yml`](../.github/workflows/website.yml) publishes the folder when a change to it reaches `main`. This needs **Settings > Pages > Source: GitHub Actions** in the repository, once.
+Its main button opens the demo: the client without a server, in the demo club, which saves nothing (see [how it differs](architecture.md#the-demo-on-the-website)). To see the page with the demo in it, run these and open http://localhost:4173/preflight/:
+
+```
+npm run build:demo -w client
+npm run preview:demo -w client
+```
+
+The demo is built into `site/demo/`, which is git-ignored. Build it again after a change.
+
+[`website.yml`](../.github/workflows/website.yml) builds the demo and publishes the folder when a change to either reaches `main`, so the demo can be ahead of the latest release. This needs **Settings > Pages > Source: GitHub Actions** in the repository, once.
 
 The pictures are the demo club: `camera-1.jpg` to `camera-4.jpg` are its saved cameras, and `plan.png` is the first of them as a line drawing. The lens, height and tilt over the camera pictures are the values the app shows for those cameras, so change them together.

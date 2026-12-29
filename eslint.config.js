@@ -9,7 +9,20 @@ import tseslint from 'typescript-eslint'
 const layer = (files, patterns, ignores = []) => [{ files, ignores, rules: { '@typescript-eslint/no-restricted-imports': ['error', { patterns }] } }]
 
 export default defineConfig(
-  { ignores: ['.claude/', '**/dist/', 'converter/', 'SketchUp_SDK/', 'server/data/', 'venues/', 'rider-shots/', 'test-results/', 'playwright-report/'] },
+  {
+    ignores: [
+      '.claude/',
+      '**/dist/',
+      'converter/',
+      'SketchUp_SDK/',
+      'server/data/',
+      'site/demo/',
+      'venues/',
+      'rider-shots/',
+      'test-results/',
+      'playwright-report/',
+    ],
+  },
   js.configs.recommended,
   tseslint.configs.recommendedTypeChecked,
   vue.configs['flat/recommended'],

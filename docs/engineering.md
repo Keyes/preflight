@@ -67,7 +67,7 @@ Formatting, unused code and anything the tools below catch are not review commen
 | Unused code | `npm run knip` | Unused files, dependencies, and exports that nothing outside their own file uses (`knip.json`). |
 | Types | `npm run typecheck -w shared`, `npm run typecheck -w server`, `npm run typecheck -w desktop`, `npx tsc --noEmit -p e2e`, `npm run build -w client` | `tsc` and `vue-tsc` with the settings above. |
 | Tests | `npm test -w shared`, `npm test -w server`, `npm test -w client` | The unit tests and the server's route tests. |
-| Browser | `npm run test:e2e` | The browser tests in a headless Chromium, one at a time (about two minutes). They start their own server and client on ports 3199 and 5199, with a scratch data folder; each test makes its own demo club. The first time, install the browser with `npx playwright install chromium`. |
+| Browser | `npm run test:e2e` | The browser tests in a headless Chromium, one at a time (about two minutes). They start their own server and client on ports 3199 and 5199, with a scratch data folder, and the website with its demo on 5198; each test makes its own demo club. The first time, install the browser with `npx playwright install chromium`. |
 
 `npm run check` runs all of them except the browser test, in the order CI does; CI runs the browser test as a job of its own.
 

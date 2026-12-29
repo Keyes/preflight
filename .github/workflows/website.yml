@@ -1,10 +1,10 @@
 name: Website
 
-# Publishes site/ on GitHub Pages when it changes.
+# Publishes site/ on GitHub Pages, with the demo built from client/ in site/demo/, when either changes.
 on:
   push:
     branches: [main]
-    paths: ['site/**', '.github/workflows/website.yml']
+    paths: ['site/**', 'client/**', 'shared/**', 'samples/**', 'server/catalog/**', 'package-lock.json', '.github/workflows/website.yml']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,13 @@ jobs:
       url: ${{ steps.publish.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Build the demo into site/demo
+        run: npm run build:demo -w client
       - uses: actions/upload-pages-artifact@v5
         with:
           path: site
