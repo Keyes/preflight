@@ -218,6 +218,13 @@ export class VenueModel {
     return this.firstHit(new Vector3(x, y, z), Vector3.Down(), distance)
   }
 
+  /** The floor in the middle of the venue: the first surface met going up from below the model (a ray down from above would meet the roof). */
+  get floorY(): number | null {
+    if (!this.bounds) return null
+    const { min, max } = this.bounds
+    return this.surfaceAbove((min.x + max.x) / 2, min.y - 1, (min.z + max.z) / 2, max.y - min.y + 2)
+  }
+
   /** What is straight below and above a point, among the parts that are shown; null when nothing is below. */
   groundAt([x, y, z]: readonly [number, number, number]): Ground | null {
     const from = new Vector3(x, y, z)

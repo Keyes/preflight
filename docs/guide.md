@@ -178,6 +178,26 @@ A typical rig is much lighter.
 
 The camera button saves a high-resolution PNG that is always 16:9, at 1x, 2x or 4x the view's pixel density (capped by GPU limits). It is the middle part of what you see, with the same bloom and fog: a window wider than 16:9 loses its left and right edges, a narrower one its top and bottom.
 
+## Export: plans, lists and camera sheets
+
+"Export…" at the top of the view makes what you hand to other people. Tick what the PDF should have in it:
+
+| Part | Paper | What is on it |
+|---|---|---|
+| Light plan | A3 | The venue from above, to scale, with each light's number, height over the floor and the way it points, and a legend of the fixtures. What the lights hang from is drawn in blue. |
+| Fixture list | A4 | Every light with its fixture, mode, DMX address, truss, height, position, power and weight, and the totals by fixture and by truss |
+| Camera plan | A3 | The same plan with the numbered cameras, the angle each one films, and its gear and operator |
+| Camera sheets | A4 | A page for each camera: the picture through it, its setup, and its info and notes for the crew |
+
+- **Saving:** the desktop app saves the PDF. In a browser the print window opens: choose "Save as PDF" there. Printed at 100 %, the plans are to the scale they name.
+- **Which way is up:** the side with most of the lights is at the top. "Turn the plan" turns it by a quarter.
+- **Heights:** the lights' heights count from the floor, which is found by itself. If it is wrong (a venue with a cellar, say), type the floor's height in the model into "Floor at".
+- **Numbers:** a light from a tech rider keeps its number. The others are numbered in the order of the list, so their numbers change when lights are added or removed before them.
+- **Totals:** a light whose power or weight the fixture library does not know is counted as unknown, not as zero. The figures are for the lights alone, without clamps and cables.
+- **CSV:** the lights and the cameras as lists for a spreadsheet. Tick "Decimal comma" if yours writes 1,5 and not 1.5, or it can take heights for dates.
+
+Everyone who gets the PDF or the camera list can read the operators' names and your notes.
+
 ## Controls
 
 The **?** button in the app lists the keyboard shortcuts too.

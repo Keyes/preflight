@@ -30,6 +30,12 @@ const SHARP_BLUR = 0.03
 /** The vertical field of view of the 16:9 picture, radians. */
 export const lensFov = (focalLength: number) => 2 * Math.atan(HALF_HEIGHT / focalLength)
 
+/** What the 16:9 picture shows, degrees. */
+export function lensAngles(focalLength: number): { wide: number; high: number } {
+  const high = lensFov(focalLength)
+  return { wide: (2 * Math.atan(Math.tan(high / 2) * SHOT_ASPECT) * 180) / Math.PI, high: (high * 180) / Math.PI }
+}
+
 /** The focal length whose 16:9 picture has this vertical field of view, mm. */
 export const fovLens = (fov: number) => HALF_HEIGHT / Math.tan(fov / 2)
 

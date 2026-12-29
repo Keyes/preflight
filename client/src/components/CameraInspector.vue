@@ -9,11 +9,10 @@ import {
   LENS_MAX,
   LENS_MIN,
   lengthUnit,
-  lensFov,
+  lensAngles,
   parseLength,
   rollDegrees,
   sharpRange,
-  SHOT_ASPECT,
   snapToLevel,
   toLogScale,
 } from '../domain/camera'
@@ -52,10 +51,9 @@ const heightAt = (at: number) => heights.value[0] + at * (heights.value[1] - hei
 const roll = computed(() => (cameras.setup ? rollDegrees(cameras.setup.rotation) : 0))
 
 const focalLength = computed(() => cameras.setup?.focalLength ?? LENS_MIN)
-const degrees = (radians: number) => Math.round((radians * 180) / Math.PI)
 const angles = computed(() => {
-  const fov = lensFov(focalLength.value)
-  return `${degrees(2 * Math.atan(Math.tan(fov / 2) * SHOT_ASPECT))}° wide, ${degrees(fov)}° high`
+  const { wide, high } = lensAngles(focalLength.value)
+  return `${Math.round(wide)}° wide, ${Math.round(high)}° high`
 })
 
 const focus = computed(() => cameras.setup?.focus)

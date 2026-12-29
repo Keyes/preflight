@@ -51,12 +51,12 @@ const shotShare = (canvas: ViewSize) => Math.min(1, canvas.clientWidth / Math.ma
 const SETTLE_FRAMES = 3
 
 /**
- * Returns one frame of the live view rendered at `size` as a PNG, with everything the live view has (tone
+ * Returns one frame of the live view rendered at `size` as an image of this type, with everything the live view has (tone
  * mapping, bloom, fog, anti-aliasing). It temporarily changes the canvas's internal resolution (width and height
  * separately, so the shape can differ from the window's) and lets the normal render loop draw into it, because
  * camera post-processing only runs on the canvas. The caller adjusts the camera so that the shape shows the right part.
  */
-export function captureCanvas(engine: Engine, canvas: HTMLCanvasElement, size: ShotSize): Promise<Blob> {
+export function captureCanvas(engine: Engine, canvas: HTMLCanvasElement, size: ShotSize, type: 'image/png' | 'image/jpeg'): Promise<Blob> {
   const previousLevel = engine.getHardwareScalingLevel()
   engine.setSize(size.width, size.height)
   return new Promise((resolve, reject) => {
@@ -65,7 +65,7 @@ export function captureCanvas(engine: Engine, canvas: HTMLCanvasElement, size: S
       if (++frames < SETTLE_FRAMES) return
       engine.onEndFrameObservable.remove(observer)
       // toBlob copies the canvas as it is right now, so the resolution can go back straight away.
-      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('the browser could not encode the image (the size may be too large)'))), 'image/png')
+      canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('the browser could not encode the image (the size may be too large)'))), type, 0.9)
       engine.setHardwareScalingLevel(previousLevel) // sizes the canvas to the window again
     })
   })
