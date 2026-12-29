@@ -1,6 +1,6 @@
 # pre(f)light
 
-Plan stage lighting in 3D: load your venue, hang real fixtures and see their beams in haze.
+Plan stage lighting in 3D: load your venue, hang real fixtures and see their beams in haze. See what it looks like on the [website](https://keyes.github.io/preflight/).
 
 ![The demo club in pre(f)light: washes, front light and crossing beams in haze above a crowd](docs/images/demo-club.png)
 
