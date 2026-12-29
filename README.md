@@ -101,6 +101,6 @@ Bug reports, ideas and pull requests are welcome, and so are test results from W
 
 ## License
 
-pre(f)light is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE): you may use, change and share it, and if you run a changed version as a service for others, you have to offer them its source code. The SketchUp converter in `converter/` is under the [MIT License](converter/LICENSE), because it links Trimble's proprietary SketchUp SDK. The fixture catalog in `server/catalog/` comes from the Open Fixture Library under its [MIT License](server/catalog/OFL-LICENSE.txt).
+pre(f)light is licensed under the [GNU Affero General Public License v3.0 or later](LICENSE): you may use, change and share it, and if you run a changed version as a service for others, you have to offer them its source code. The SketchUp converter in `converter/` is under the [MIT License](converter/LICENSE), because it links Trimble's proprietary SketchUp SDK. The fixture catalog in `server/catalog/` comes from the Open Fixture Library under its [MIT License](server/catalog/OFL-LICENSE.txt). The Barlow font in `site/fonts/` is under the [SIL Open Font License](site/fonts/OFL.txt).
 
 pre(f)light is not affiliated with Trimble or SketchUp. SketchUp is a trademark of Trimble Inc.

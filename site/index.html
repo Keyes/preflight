@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>pre(f)light: plan stage lighting in 3D</title>
+    <meta name="description" content="Load your venue, hang real fixtures and see their beams in haze. Free, open source, for macOS and Windows." />
+    <meta property="og:title" content="pre(f)light: see the show before load-in" />
+    <meta property="og:description" content="Plan stage lighting in 3D: load your venue, hang real fixtures and see their beams in haze." />
+    <meta property="og:image" content="https://keyes.github.io/preflight/images/camera-1.jpg" />
+    <meta property="og:url" content="https://keyes.github.io/preflight/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <header class="wide top">
+      <a class="name" href="./">pre(f)light</a>
+      <nav aria-label="Main">
+        <a href="#features">Features</a>
+        <a href="https://github.com/Keyes/preflight/blob/main/docs/guide.md">Guide</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/Keyes/preflight">GitHub</a>
+      </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="From plan to show">
+        <img class="plan" src="images/plan.png" width="1568" height="882" alt="Line drawing of a small club stage with truss and 18 lights" />
+        <img
+          class="show"
+          src="images/camera-1.jpg"
+          width="1568"
+          height="882"
+          alt="The same stage in pre(f)light, lit with blue and magenta washes and white beams in haze above a crowd"
+        />
+        <div class="divider"></div>
+        <h1>See the show before load-in.</h1>
+        <input type="range" min="0" max="100" step="0.5" value="46" aria-label="Slide between the plan and the show" />
+        <div class="knob" aria-hidden="true"><span>Plan</span><span>Show</span></div>
+      </section>
+
+      <section class="wide intro" aria-label="What it is">
+        <p>
+          Plan your stage lighting in 3D. Load the venue, hang real fixtures and see their beams in haze, days before anyone climbs a ladder. Free, open source,
+          and it runs on your own computer.
+        </p>
+        <div>
+          <a class="button primary" href="#download">Download the app</a>
+          <small>For macOS and Windows. No account needed.</small>
+        </div>
+      </section>
+
+      <section class="wide pair cameras" aria-labelledby="cameras-title">
+        <div>
+          <h2 id="cameras-title">Stand anywhere in the room</h2>
+          <p>
+            Save camera positions, each with notes for the crew on camera, lens, support and operator. Jump between them with the number keys: each one answers
+            a different question.
+          </p>
+          <div class="camera-list">
+            <button type="button" aria-pressed="true" data-height="4.60 m" data-tilt="−13°" data-alt="The whole stage seen from above the crowd">
+              <kbd>1</kbd><strong>Overview</strong><span>Does the whole rig work together?</span>
+            </button>
+            <button type="button" aria-pressed="false" data-height="1.70 m" data-tilt="+13°" data-alt="Looking up at the beams from the front row">
+              <kbd>2</kbd><strong>Front row</strong><span>Who gets a beam in the eyes?</span>
+            </button>
+            <button type="button" aria-pressed="false" data-height="1.80 m" data-tilt="−7°" data-alt="Looking from the stage into the lit crowd">
+              <kbd>3</kbd><strong>From the stage</strong><span>What does the band see?</span>
+            </button>
+            <button type="button" aria-pressed="false" data-height="1.65 m" data-tilt="+6°" data-alt="The stage seen over heads from the bar at the back">
+              <kbd>4</kbd><strong>At the bar</strong><span>Does it still look good from the back?</span>
+            </button>
+          </div>
+        </div>
+        <!-- The numbers are what the app shows for the demo club's cameras; REC and the timecode are decoration. -->
+        <button type="button" class="shot camera" aria-label="Enlarge camera 1, Overview">
+          <img src="images/camera-1.jpg" width="1568" height="882" loading="lazy" alt="The whole stage seen from above the crowd" />
+          <span class="monitor" aria-hidden="true">
+            <span>
+              <svg viewBox="0 0 1600 900" fill="none">
+                <path d="M70 140V60H150M1450 60h80v80M1530 760v80h-80M150 840H70v-80M770 450h60M800 420v60" />
+                <path d="M70 140V60H150M1450 60h80v80M1530 760v80h-80M150 840H70v-80M770 450h60M800 420v60" />
+              </svg>
+              <span class="id"><b>CAM 1</b><span>Overview</span></span>
+              <span class="rec"><i></i>REC <span>21:14:08:12</span></span>
+              <span class="lens"><span>27 mm</span><span>H 4.60 m</span><span>Tilt −13°</span></span>
+            </span>
+          </span>
+          <svg class="enlarge" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" /></svg>
+        </button>
+      </section>
+
+      <section class="wide features" id="features" aria-label="Features">
+        <div class="pair">
+          <div>
+            <button type="button" class="shot crop picker" aria-label="Enlarge the fixture picker">
+              <img
+                src="images/fixture-picker.jpg"
+                width="2160"
+                height="1290"
+                loading="lazy"
+                alt="The fixture picker: a searchable list with filters for type and features, and the specs of the chosen fixture"
+              />
+              <svg class="enlarge" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" /></svg>
+            </button>
+            <h2>Hang the fixtures you really use</h2>
+            <p>
+              About 640 fixtures from the Open Fixture Library, with their own beam angle, pan and tilt travel and light output. Search by name, or filter by
+              what a fixture can do.
+            </p>
+          </div>
+          <div>
+            <button type="button" class="shot crop settings" aria-label="Enlarge the light settings">
+              <img
+                src="images/light-settings.jpg"
+                width="2160"
+                height="1290"
+                loading="lazy"
+                alt="The app with one beam selected: its dimmer, color, zoom, focus, gobo, pan and tilt are in the panel on the right"
+              />
+              <svg class="enlarge" viewBox="0 0 20 20" aria-hidden="true"><path d="M12 3h5v5M17 3l-6 6M8 17H3v-5M3 17l6-6" /></svg>
+            </button>
+            <h2>Click where the light should land</h2>
+            <p>
+              Aim one light or a whole group at a spot, then fan the beams out. Set dimmer, color, zoom, focus and gobo. Up to 10 lights cast real shadows, in
+              the haze too.
+            </p>
+          </div>
+        </div>
+        <div class="columns">
+          <div>
+            <h3>Bring your own venue</h3>
+            <p>Load a .glb file from Blender and most other 3D programs. SketchUp files work when you run the app from source.</p>
+          </div>
+          <div>
+            <h3>Start from the tech rider</h3>
+            <p>Let AI draft the lights from a PDF rider, then check and correct them. This is optional and needs your own Anthropic API key.</p>
+          </div>
+          <div>
+            <h3>Send the picture around</h3>
+            <p>Export 16:9 images from any saved camera, with its height, zoom and focus, for the band, the venue or the video crew.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="wide download" id="download" aria-labelledby="download-title">
+        <h2 id="download-title">Download</h2>
+        <p>The app is not signed yet, so your computer warns you the first time you open it. These steps get you past that once.</p>
+        <div class="columns">
+          <div>
+            <h3>macOS</h3>
+            <small>Apple silicon, about 140 MB</small>
+            <a class="button" href="https://github.com/Keyes/preflight/releases/latest">Get it for macOS</a>
+            <ol>
+              <li>On the release page, download the file ending in <b>macos-arm64.zip</b>.</li>
+              <li>Unzip it and move preflight.app to Applications.</li>
+              <li>Open it, and close the message that appears.</li>
+              <li>In System Settings, go to Privacy &amp; Security and click Open Anyway.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>Windows</h3>
+            <small>64-bit preview, about 180 MB</small>
+            <a class="button" href="https://github.com/Keyes/preflight/releases/latest">Get it for Windows</a>
+            <ol>
+              <li>On the release page, download the file ending in <b>windows-x64.zip</b>.</li>
+              <li>Unzip the whole folder and start preflight.exe in it.</li>
+              <li>If SmartScreen appears, click More info, then Run anyway.</li>
+            </ol>
+          </div>
+          <div>
+            <h3>Linux and Intel Macs</h3>
+            <small>Runs in your browser, needs Node.js 22</small>
+            <a class="button outline" href="https://github.com/Keyes/preflight#run-it-from-source">Run it from source</a>
+            <p>Four commands in a terminal. This is also the way to import SketchUp files.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="limits" aria-labelledby="limits-title">
+        <div class="wide">
+          <h2 id="limits-title">What it can’t do yet</h2>
+          <ul>
+            <li><b>Measure brightness.</b> Light levels are approximate. It is not a photometric simulation.</li>
+            <li><b>Run a show.</b> It is a planning tool. Live Art-Net and sACN input is planned for much later.</li>
+            <li><b>Guarantee Windows.</b> The Windows app passes its automatic checks, but nobody has tried it on a real PC.</li>
+            <li><b>Read MVR files.</b> Importing a finished rig is planned, together with DMX patch data.</li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="wide">
+      <div>
+        <h2>Got a Windows or Linux machine?</h2>
+        <p>
+          Tell us how it runs there. Test results, bug reports and pull requests are all welcome on
+          <a href="https://github.com/Keyes/preflight/issues">GitHub</a>.
+        </p>
+      </div>
+      <nav aria-label="More">
+        <a href="https://github.com/Keyes/preflight/blob/main/docs/guide.md">User guide</a>
+        <a href="https://github.com/Keyes/preflight/blob/main/docs/roadmap.md">Roadmap</a>
+        <a href="https://github.com/Keyes/preflight/releases">Releases</a>
+        <a href="https://github.com/Keyes/preflight">Source code</a>
+      </nav>
+      <small>
+        Licensed under the GNU AGPL, version 3 or later. Fixture data comes from the Open Fixture Library. pre(f)light is not affiliated with Trimble or
+        SketchUp. SketchUp is a trademark of Trimble Inc.
+      </small>
+    </footer>
+
+    <dialog aria-label="Enlarged picture">
+      <button type="button" class="button outline">Close</button>
+      <div class="large"></div>
+    </dialog>
+
+    <script>
+      const hero = document.querySelector('.hero')
+      hero.querySelector('input').addEventListener('input', (event) => {
+        hero.style.animation = 'none' // a running animation would win over the value set here
+        hero.style.setProperty('--divider', `${event.target.value}%`)
+      })
+
+      const shot = document.querySelector('.shot.camera')
+      const cameras = [...document.querySelectorAll('.camera-list button')]
+      cameras.forEach((camera, i) =>
+        camera.addEventListener('click', () => {
+          const name = camera.querySelector('strong').textContent
+          for (const other of cameras) other.setAttribute('aria-pressed', other === camera)
+          shot.setAttribute('aria-label', `Enlarge camera ${i + 1}, ${name}`)
+          Object.assign(shot.querySelector('img'), { src: `images/camera-${i + 1}.jpg`, alt: camera.dataset.alt })
+          shot.querySelector('.id b').textContent = `CAM ${i + 1}`
+          shot.querySelector('.id span').textContent = name
+          const [, height, tilt] = shot.querySelectorAll('.lens span')
+          height.textContent = `H ${camera.dataset.height}`
+          tilt.textContent = `Tilt ${camera.dataset.tilt}`
+        }),
+      )
+
+      const dialog = document.querySelector('dialog')
+      for (const button of document.querySelectorAll('.shot'))
+        button.addEventListener('click', () => {
+          const parts = [...button.querySelectorAll('img, .monitor')].map((part) => part.cloneNode(true))
+          dialog.querySelector('.large').replaceChildren(...parts)
+          dialog.showModal()
+        })
+      dialog.addEventListener('click', () => dialog.close()) // the Close button is inside it
+    </script>
+  </body>
+</html>
