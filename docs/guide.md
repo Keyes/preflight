@@ -187,7 +187,7 @@ The camera button saves a high-resolution PNG that is always 16:9, at 1x, 2x or 
 | Light plan | A3 | The venue from above, to scale, with each light's number, height over the floor and the way it points, and a legend of the fixtures. What the lights hang from is drawn in blue. |
 | Fixture list | A4 | Every light with its fixture, mode, DMX address, truss, height, position, power and weight, and the totals by fixture and by truss |
 | Camera plan | A3 | The same plan with the numbered cameras, the angle each one films, and its gear and operator |
-| Camera sheets | A4 | A page for each camera: the picture through it, its setup, and its info and notes for the crew |
+| Camera sheets | A4 | A page for each camera: the picture through it, a small camera plan with this camera in blue and the others in gray, its setup, and its info and notes for the crew |
 
 - **Saving:** the desktop app saves the PDF. In a browser the print window opens: choose "Save as PDF" there. Printed at 100 %, the plans are to the scale they name.
 - **Which way is up:** the side with most of the lights is at the top. "Turn the plan" turns it by a quarter.
