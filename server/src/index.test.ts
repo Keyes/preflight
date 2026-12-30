@@ -142,6 +142,22 @@ test('checks haze, room light, crowd and hidden tags before it stores them', asy
   assert.deepEqual(saved.body.hiddenTags, ['Ceiling', 'Bar'])
 })
 
+test('checks every artist, and keeps them with the venue and its copies', async () => {
+  const { id } = await newVenue()
+  const artist = { id: 'a', name: 'Singer', position: [0, 1, -5], yaw: 0.5, height: 1.8 }
+  const bad = [
+    { ...artist, height: 0.2 },
+    { ...artist, position: [0, 'up', 0] },
+    { ...artist, name: ' ' },
+  ]
+  for (const one of bad) assert.equal((await call('PATCH', `/venues/${id}`, { artists: [one] })).status, 400, JSON.stringify(one))
+  assert.equal((await call('PATCH', `/venues/${id}`, { artists: [artist, artist] })).status, 400)
+
+  const saved = await call<Venue>('PATCH', `/venues/${id}`, { artists: [artist] })
+  assert.deepEqual(saved.body.artists, [{ ...artist, shown: true }]) // an artist shows unless they say otherwise
+  assert.deepEqual((await call<Venue>('POST', `/venues/${id}/duplicate`)).body.artists, saved.body.artists)
+})
+
 test('checks every light, normalizes its rotation, and drops group members that do not exist', async () => {
   const { id } = await newVenue()
   const bad = [

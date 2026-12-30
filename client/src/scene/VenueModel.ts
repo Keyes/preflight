@@ -173,11 +173,15 @@ export class VenueModel {
 
   // --- what is under the pointer ---------------------------------------------------------------
 
-  /** The surface of the model under the pointer. While the model is cut, what is cut away is not hit: the first surface at or below the cut is. */
-  pickUnderPointer(): PickingInfo | null {
+  /**
+   * The surface of the model under the pointer, or under the spot `dx`, `dy` CSS pixels from it. While the model is cut,
+   * what is cut away is not hit: the first surface at or below the cut is.
+   */
+  pickUnderPointer(dx = 0, dy = 0): PickingInfo | null {
     if (!this.container) return null
     const meshes = new Set(this.container.meshes)
-    const { pointerX, pointerY } = this.scene
+    const pointerX = this.scene.pointerX + dx
+    const pointerY = this.scene.pointerY + dy
     if (this.cutHeight === null) {
       const hit = this.scene.pick(pointerX, pointerY, (mesh) => meshes.has(mesh))
       return hit?.hit ? hit : null
@@ -198,6 +202,21 @@ export class VenueModel {
   /** The point of the model under the pointer, if there is one. */
   pointUnderPointer(): Vector3 | null {
     return this.pickUnderPointer()?.pickedPoint ?? null
+  }
+
+  /**
+   * Where someone put at that spot stands: on the surface there, or on what is below it when it is a wall, a ceiling or the
+   * front of the stage.
+   */
+  standingPoint(dx = 0, dy = 0): Vector3 | null {
+    const hit = this.pickUnderPointer(dx, dy)
+    const normal = hit?.getNormal(true, true)
+    if (!hit?.pickedPoint || !normal) return null
+    if (hit.ray && Vector3.Dot(normal, hit.ray.direction) > 0) normal.scaleInPlace(-1) // the side that is seen
+    if (normal.y > 0.5) return hit.pickedPoint
+    const from = hit.pickedPoint.add(normal.scale(0.3)) // clear of the wall
+    const y = this.surfaceBelow(from.x, from.y, from.z, SIGHT)
+    return y === null ? null : new Vector3(from.x, y, from.z)
   }
 
   /** Where the pointer's ray crosses the horizontal plane at height `y` (a zone's second corner follows the pointer in that plane). */

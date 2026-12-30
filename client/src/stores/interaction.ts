@@ -9,6 +9,8 @@ import { useVenues } from './venues'
 export type ClickMode =
   /** places the fixture chosen in the picker */
   | { kind: 'place'; choice: { profileId: string; mode?: string } }
+  /** stands a new artist there */
+  | { kind: 'artist' }
   /** sets the point the selected lights aim at */
   | { kind: 'aim' }
   /** says what is sharp in the saved camera looked through */

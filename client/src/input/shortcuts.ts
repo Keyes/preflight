@@ -1,4 +1,5 @@
 import { onBeforeUnmount, onMounted } from 'vue'
+import { useArtists } from '../stores/artists'
 import { useCameras } from '../stores/cameras'
 import { useCrowd } from '../stores/crowd'
 import { useInteraction } from '../stores/interaction'
@@ -14,6 +15,7 @@ import { findShortcut, type Command } from './keymap'
  */
 export function useShortcuts() {
   const rig = useRig()
+  const artists = useArtists()
   const crowd = useCrowd()
   const layout = useLayout()
   const settings = useSettings()
@@ -32,19 +34,20 @@ export function useShortcuts() {
       if (layout.popover) layout.popover = null
       else if (interaction.mode) interaction.cancel()
       else if (rig.selectedIds.length) rig.select(null)
+      else if (artists.selectedId) artists.select(null)
       else cameras.leave()
     },
     move() {
-      if (rig.selectedIds.length) rig.gizmoMode = 'move'
+      if (rig.selectedIds.length || artists.selectedId) rig.gizmoMode = 'move'
     },
     rotate() {
-      if (rig.selectedIds.length) rig.gizmoMode = 'rotate'
+      if (rig.selectedIds.length || artists.selectedId) rig.gizmoMode = 'rotate'
     },
     aim() {
       if (rig.selectedIds.length) rig.toggleAim()
     },
     // Deletes without asking: the message that follows offers Undo.
-    delete: () => rig.removeMany(rig.selectedIds),
+    delete: () => (artists.selectedId ? artists.remove(artists.selectedId) : rig.removeMany(rig.selectedIds)),
     undo: () => rig.undo(),
     redo: () => rig.redo(),
     crowd: () => crowd.setShown(!crowd.crowd.shown),

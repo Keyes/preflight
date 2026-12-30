@@ -1,26 +1,31 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { keysFor } from '../input/keymap'
+import { useArtists } from '../stores/artists'
 import { useInteraction } from '../stores/interaction'
 import { useRig } from '../stores/rig'
 import ToastMessage from './ToastMessage.vue'
 import { useCatalog } from '../stores/catalog'
 
 const rig = useRig()
+const artists = useArtists()
 const catalog = useCatalog()
 const interaction = useInteraction()
 
-const none = computed(() => rig.selectedIds.length === 0)
-const what = computed(() => (rig.selectedIds.length > 1 ? 'the selection' : 'the light'))
+const noLight = computed(() => rig.selectedIds.length === 0)
+const none = computed(() => noLight.value && !artists.selected)
+const what = computed(() => (artists.selected ? 'the artist' : rig.selectedIds.length > 1 ? 'the selection' : 'the light'))
 
 /** What the next click in the view does, while it does something other than select (the rider wizard says it for its own points). */
 const hint = computed(() => {
   const mode = interaction.mode
   switch (mode?.kind) {
     case 'aim':
-      return 'Click a surface to aim the selected lights at it.'
+      return 'Click a surface or an artist to aim the selected lights there.'
     case 'place':
       return `Click a ceiling, truss or floor to place the ${catalog.profileFor(mode.choice.profileId).name}.`
+    case 'artist':
+      return 'Click where the artist stands.'
     case 'focus':
       return 'Click what should be sharp.'
     case 'zone':
@@ -89,11 +94,11 @@ const hint = computed(() => {
           </svg>
         </button>
       </div>
-      <div class="group tools" role="group" aria-label="Tool for the selected lights">
+      <div class="group tools" role="group" aria-label="Tool for the selection">
         <button
           :class="{ on: !none && rig.gizmoMode === 'move' && !interaction.is('aim') }"
           :disabled="none"
-          :title="none ? 'Select a light first' : `Move ${what} (${keysFor('move')})`"
+          :title="none ? 'Select a light or an artist first' : `Move ${what} (${keysFor('move')})`"
           @click="rig.gizmoMode = 'move'"
         >
           <svg
@@ -114,7 +119,7 @@ const hint = computed(() => {
         <button
           :class="{ on: !none && rig.gizmoMode === 'rotate' && !interaction.is('aim') }"
           :disabled="none"
-          :title="none ? 'Select a light first' : `Rotate ${what} (${keysFor('rotate')})`"
+          :title="none ? 'Select a light or an artist first' : `Rotate ${what} (${keysFor('rotate')})`"
           @click="rig.gizmoMode = 'rotate'"
         >
           <svg
@@ -135,8 +140,8 @@ const hint = computed(() => {
         </button>
         <button
           :class="{ on: interaction.is('aim') }"
-          :disabled="none"
-          :title="none ? 'Select a light first' : `Aim ${what} at a point: click a surface (${keysFor('aim')})`"
+          :disabled="noLight"
+          :title="noLight ? 'Select a light first' : `Aim ${what} at a point: click a surface or an artist (${keysFor('aim')})`"
           @click="rig.toggleAim()"
         >
           <svg

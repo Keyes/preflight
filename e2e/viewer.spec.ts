@@ -9,6 +9,7 @@ import {
   lightsOf,
   openDemoClub,
   rounded,
+  screenPoint,
   setStoreState,
   storeState,
   venueOnServer,
@@ -166,10 +167,10 @@ test('aiming: T, then a click on the floor, points the selected light at that sp
   await cameraAtRest(page)
   await clickInList(page, 'Wash 1')
   await page.keyboard.press('t')
-  await expect(page.getByText('Click a surface to aim the selected lights at it.')).toBeVisible()
+  await expect(page.getByText('Click a surface or an artist to aim the selected lights there.')).toBeVisible()
   const spot: Vec3 = [0, 0, 3]
   await clickAt(page, spot)
-  await expect(page.getByText('Click a surface to aim the selected lights at it.')).toBeHidden()
+  await expect(page.getByText('Click a surface or an artist to aim the selected lights there.')).toBeHidden()
   const { aim } = await storeState<{ aim: { anchor: Vec3 } }>(page, 'rig')
   expect(rounded(aim.anchor, 0)).toEqual(spot)
   const [after] = await lightsOf(page, venueId)
@@ -180,6 +181,29 @@ test('aiming: T, then a click on the floor, points the selected light at that sp
     return meshes.filter((mesh) => mesh.lightSources.some((light) => !lights.includes(light))).map((mesh) => mesh.name)
   })
   expect(strays).toEqual([])
+})
+
+test('aiming at an artist points the light at the spot clicked on them, and past them once they are hidden', async ({ page }) => {
+  const artist = { id: 'singer', name: 'Singer', position: [0, 0, 3], yaw: 0, height: 1.8 }
+  expect((await page.request.patch(`/api/venues/${venueId}`, { data: { artists: [artist] } })).ok()).toBe(true)
+  await page.reload()
+  await expect(page.getByText('Loading venue…')).toBeHidden()
+  await cameraAtRest(page)
+  const chest: Vec3 = [0, 1.3, 3]
+  const aimedAt = async () => {
+    await page.keyboard.press('t')
+    await clickAt(page, chest)
+    await expect(page.getByText('Click a surface or an artist to aim the selected lights there.')).toBeHidden()
+    return (await storeState<{ aim: { anchor: Vec3 } }>(page, 'rig')).aim.anchor
+  }
+  await clickInList(page, 'Wash 1')
+  const onArtist = await aimedAt()
+  expect(Math.hypot(...onArtist.map((n, i) => n - chest[i]))).toBeLessThan(0.3) // the near side of the body
+
+  await page.getByRole('tab', { name: /Scene/ }).click()
+  await page.getByRole('button', { name: 'Hide Singer' }).click()
+  const behind = await aimedAt()
+  expect(Math.hypot(...behind.map((n, i) => n - chest[i]))).toBeGreaterThan(1)
 })
 
 test('placing: the light chosen in the picker stands where the floor is clicked', async ({ page }) => {
@@ -214,6 +238,55 @@ test('a crowd zone is drawn with two clicks on the floor', async ({ page }) => {
     const { venues } = await storeState<{ venues: { id: string; crowd: { zones: { x0: number; z0: number; x1: number; z1: number }[] } }[] }>(page, 'venues')
     return venues.find((v) => v.id === venueId)!.crowd.zones
   }
+})
+
+test('an artist is placed with a click, dragged up onto the stage, deleted and undone', async ({ page }) => {
+  const saved = async () => (await venueOnServer(page, venueId)).artists ?? []
+  await page.getByRole('tab', { name: /Scene/ }).click()
+  await page.getByRole('button', { name: '+ Place artist' }).click()
+  await expect(page.getByText('Click where the artist stands.')).toBeVisible()
+  await cameraAtRest(page)
+  await clickAt(page, [1, 0, 2])
+  await expect.poll(async () => (await saved()).map((a) => rounded(a.position, 0))).toEqual([[1, 0, 2]])
+  const [{ id, position, height, yaw }] = await saved()
+  const camera = await cameraPosition(page)
+  expect(yaw).toBeCloseTo(Math.atan2(camera[0] - position[0], camera[2] - position[2]), 1) // facing the camera
+  await expect(page.getByLabel('Height in meters')).toHaveValue(height.toFixed(2))
+
+  const gizmo = () =>
+    page.evaluate(() => {
+      const { gizmos, positionGizmoEnabled } = (window as unknown as DevWindow).__gizmo
+      return (positionGizmoEnabled ? gizmos.positionGizmo : gizmos.rotationGizmo)?.attachedNode?.name ?? null
+    })
+  await expect.poll(gizmo).toBe(`artist-${id}`)
+  await page.keyboard.press('Escape')
+  await expect.poll(gizmo).toBeNull()
+
+  // held by the chest, with the feet put on the stage (1 m high) and the camera keeping still
+  const chest = await screenPoint(page, [position[0], position[1] + 1.2, position[2]])
+  const feet = await screenPoint(page, position)
+  const goal = await screenPoint(page, [2, 1, -5])
+  await page.mouse.move(chest.x, chest.y)
+  await page.mouse.down()
+  await page.mouse.move(chest.x + (goal.x - feet.x) / 2, chest.y + (goal.y - feet.y) / 2, { steps: 4 })
+  await page.mouse.move(chest.x + goal.x - feet.x, chest.y + goal.y - feet.y, { steps: 4 })
+  await page.mouse.up()
+  await expect.poll(async () => (await saved()).map((a) => rounded(a.position, 0))).toEqual([[2, 1, -5]])
+  expect(rounded(await cameraPosition(page))).toEqual(rounded(camera))
+  await expect.poll(gizmo).toBe(`artist-${id}`) // a drag selects
+
+  // and they are not lit twice by lights that are also in the clustered container
+  const strays = await page.evaluate(() => {
+    const { lights, meshes } = (window as unknown as DevWindow).__scene
+    return meshes.filter((mesh) => mesh.lightSources.some((light) => !lights.includes(light))).map((mesh) => mesh.name)
+  })
+  expect(strays).toEqual([])
+
+  await page.keyboard.press('Delete')
+  await expect.poll(async () => (await saved()).length).toBe(0)
+  await page.keyboard.press('ControlOrMeta+z')
+  await page.keyboard.press('ControlOrMeta+z')
+  await expect.poll(async () => (await saved()).map((a) => rounded(a.position, 0))).toEqual([[1, 0, 2]])
 })
 
 test('hiding a model part takes its meshes out of the picture, and showing it brings them back', async ({ page }) => {

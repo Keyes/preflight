@@ -37,7 +37,7 @@ function keepKnownMembers(groups: FixtureGroup[], fixtures: readonly Fixture[]):
   return groups.map((group) => ({ ...group, fixtureIds: [...new Set(group.fixtureIds.filter((id) => known.has(id)))] }))
 }
 
-/** The venues, and what is saved with each: lights and groups, views, haze, crowd, hidden model parts. */
+/** The venues, and what is saved with each: lights and groups, views, haze, crowd, artists, hidden model parts. */
 export const venueRoutes: Route[] = [
   { method: 'GET', path: '/api/venues', handler: async ({ res }) => sendJson(res, 200, await listVenues()) },
   {

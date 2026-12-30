@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { DEMO } from '../api'
+import { useArtists } from '../stores/artists'
 import { useAutosave } from '../stores/autosave'
 import { useCrowd } from '../stores/crowd'
 import { useLayout, type SidebarTab } from '../stores/layout'
@@ -8,6 +9,7 @@ import { useRig } from '../stores/rig'
 import { useVenueBox } from '../stores/venueBox'
 import { useVenues } from '../stores/venues'
 import { checkVenue } from '../domain/venueCheck'
+import ArtistsPanel from './ArtistsPanel.vue'
 import InfoTip from './InfoTip.vue'
 import FixturesPanel from './FixturesPanel.vue'
 import CrowdZones from './CrowdZones.vue'
@@ -21,10 +23,11 @@ const venueBox = useVenueBox()
 const layout = useLayout()
 const rig = useRig()
 const crowd = useCrowd()
+const artists = useArtists()
 
 const tabs = computed<{ id: SidebarTab; label: string; count: number }[]>(() => [
   { id: 'lights', label: 'Lights', count: rig.fixtures.length },
-  { id: 'scene', label: 'Scene', count: crowd.zones.length },
+  { id: 'scene', label: 'Scene', count: artists.list.length + crowd.zones.length },
   { id: 'views', label: 'Cameras', count: store.currentViews.length },
 ])
 
@@ -100,6 +103,7 @@ const sizeText = computed(() =>
       <GroupsPanel />
     </div>
     <div v-show="layout.tab === 'scene'" class="contents" role="tabpanel">
+      <ArtistsPanel />
       <CrowdZones />
       <ModelTags />
     </div>

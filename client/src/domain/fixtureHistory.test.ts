@@ -115,11 +115,11 @@ test('undoing a placement takes the new light out', () => {
 
 test('gives the groups back when the step changed them', () => {
   const a = light('a')
-  const history = new FixtureHistory([a], [])
+  const history = new FixtureHistory([a])
   const groups: FixtureGroup[] = [{ id: 'g', name: 'Group 1', fixtureIds: ['a'] }]
-  expect(history.record([a], [], 'Create group', null, 0, groups)).toBe(true)
-  expect(history.undo([a])!.groups).toEqual([])
-  expect(history.redo([a])!.groups).toEqual(groups)
+  expect(history.record([a], [], 'Create group', null, 0, { groups, artists: [] })).toBe(true)
+  expect(history.undo([a])!.lists?.groups).toEqual([])
+  expect(history.redo([a])!.lists?.groups).toEqual(groups)
 })
 
 test('a new edit after an undo drops what could have been redone', () => {
