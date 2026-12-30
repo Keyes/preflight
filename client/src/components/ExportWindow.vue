@@ -23,6 +23,9 @@ const rig = useRig()
 /** The part of an A3 page the plan is drawn on, mm, and the room around the venue for the grid's labels, m. */
 const DRAWING = { width: 300, height: 276 }
 const MARGIN = 1
+/** The same for the small plan on a camera's own page; its room, for a camera at the edge, is a share of the venue's longer side. */
+const SMALL = { width: 90, height: 56 }
+const SMALL_MARGIN = 0.06
 
 const root = ref<HTMLElement>()
 const plan = shallowRef<FloorPlan | null>(null)
@@ -49,10 +52,14 @@ const turns = computed(() => {
     rig.fixtures.map((f) => f.position),
   )
 })
-const sheet = computed(() => {
+function sheetOf({ area: { x0, z0, x1, z1 } }: FloorPlan, margin: number, { width, height }: typeof DRAWING) {
+  return fitSheet({ x0: x0 - margin, z0: z0 - margin, x1: x1 + margin, z1: z1 + margin }, turns.value, width, height)
+}
+const sheet = computed(() => plan.value && sheetOf(plan.value, MARGIN, DRAWING))
+const smallSheet = computed(() => {
   if (!plan.value) return null
   const { x0, z0, x1, z1 } = plan.value.area
-  return fitSheet({ x0: x0 - MARGIN, z0: z0 - MARGIN, x1: x1 + MARGIN, z1: z1 + MARGIN }, turns.value, DRAWING.width, DRAWING.height)
+  return sheetOf(plan.value, SMALL_MARGIN * Math.max(x1 - x0, z1 - z0), SMALL)
 })
 
 const PARTS: readonly { id: ExportPart; label: string; paper: string; of: 'lights' | 'cameras' }[] = [
@@ -193,12 +200,13 @@ onBeforeUnmount(dropPictures)
         </div>
       </div>
     </div>
-    <Teleport v-if="pictures && plan && sheet" to="body">
+    <Teleport v-if="pictures && plan && sheet && smallSheet" to="body">
       <ExportPages
         :parts="parts"
         :venue="venue"
         :plan="plan"
         :sheet="sheet"
+        :small-sheet="smallSheet"
         :lights="lights"
         :letters="letters"
         :beams="beams"

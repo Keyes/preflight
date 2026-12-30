@@ -14,6 +14,8 @@ const props = defineProps<{
   venue: string
   plan: FloorPlan
   sheet: Sheet
+  /** how the plan lies on a camera's own page */
+  smallSheet: Sheet
   lights: readonly LightRow[]
   letters: ReadonlyMap<string, string>
   beams: ReadonlyMap<string, readonly [number, number, number]>
@@ -254,10 +256,14 @@ function lines({ view, ...row }: CameraRow) {
         </header>
         <div class="shot">
           <img :src="pictures.get(c.view.id)" alt="" />
-          <template v-if="c.view.info?.notes">
+          <div>
+            <h3>Camera plan</h3>
+            <CameraPlan :plan="plan" :sheet="smallSheet" :rows="cameras" :only="c.view.id" />
+          </div>
+          <div v-if="c.view.info?.notes">
             <h3>Notes</h3>
             <p class="notes">{{ c.view.info.notes }}</p>
-          </template>
+          </div>
         </div>
         <div>
           <template v-for="(list, title) in { 'For the crew': lines(c).crew, Setup: lines(c).position }" :key="title">
@@ -349,8 +355,20 @@ function lines({ view, ...row }: CameraRow) {
 .print-pages .camera header {
   grid-column: 1 / -1;
 }
+.print-pages .shot {
+  display: grid;
+  grid-template: auto 1fr / 90mm 1fr;
+  gap: 4mm 6mm;
+}
+.print-pages .shot .drawing {
+  display: block;
+  width: 90mm;
+  height: 56mm;
+  outline: 0.2mm solid #ccc;
+}
 .print-pages .shot img {
   display: block;
+  grid-column: 1 / -1;
   width: 180mm;
   aspect-ratio: 16 / 9;
   background: #eee;

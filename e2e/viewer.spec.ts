@@ -261,6 +261,13 @@ test('the export gives the lists as CSV, and a PDF with both plans, the fixture 
   const pdf = (await page.pdf({ preferCSSPageSize: true })).toString('latin1')
   const widths = [...pdf.matchAll(/\/MediaBox ?\[0 0 (\d+)/g)].map((m) => Number(m[1]))
   expect(widths.sort()).toEqual([1191, 1191, 841, 841, 841, 841, 841]) // points: A3 and A4, both landscape
+  // each camera's page has the plan with all cameras, and only its own in blue
+  const sheets = page.locator('.print-pages .camera')
+  const count = await sheets.count()
+  for (let i = 0; i < count; i++) {
+    await expect(sheets.nth(i).locator('circle')).toHaveCount(count)
+    await expect(sheets.nth(i).locator('circle[fill="#1d4ed8"] + text')).toHaveText(String(i + 1))
+  }
 
   await page.keyboard.press('Escape')
   await expect(page.getByRole('dialog', { name: 'Export' })).toBeHidden()
