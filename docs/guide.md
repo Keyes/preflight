@@ -11,6 +11,7 @@ What each part of the app does, in the order you meet it. To install it, see [Do
 - [Tech rider import](#tech-rider-import)
 - [Atmosphere and look](#atmosphere-and-look)
 - [Shadows](#shadows)
+- [Artists](#artists)
 - [Crowd](#crowd)
 - [Render quality and speed](#render-quality-and-speed)
 - [Screenshots](#screenshots)
@@ -60,7 +61,7 @@ The Scene tab lists the parts of the model so you can hide some, such as a ceili
 The open venue, in three pages:
 
 - **Lights:** fixtures and groups. Each light shows the outline of its body type in its color (dimmer as brightness) and, when it came from a rider patch, its DMX universe and address. With more than 8 lights a filter box appears (by name or fixture type).
-- **Scene:** crowd zones with the crowd's density and movement, and the parts of the model.
+- **Scene:** the artists on stage, crowd zones with the crowd's density and movement, and the parts of the model.
 - **Cameras:** the saved cameras.
 
 Each section folds with its title, which the browser remembers. "+ Place light" opens the fixture library; the ⋯ next to it imports a tech rider or lights from another venue.
@@ -70,12 +71,13 @@ Each section folds with its title, which the browser remembers. "+ Place light" 
 What it shows depends on what is active:
 
 - **Lights selected:** their settings in four parts (Output, Beam, Position, Setup). The numbers next to dimmer, zoom, focus, pan and tilt can be typed, in %, degrees or meters (Enter sets, Esc puts it back).
-- **No light selected, looking through a saved camera:** the settings of that camera (see [Camera](#camera)).
+- **An artist selected:** the way they face and how tall they are.
+- **Nothing selected, looking through a saved camera:** the settings of that camera (see [Camera](#camera)).
 - **Neither:** the main keys. The arrow folds the panel to give the view more room.
 
 ### In the view
 
-- **Bottom middle:** undo, redo and the tools for the selection (Move, Rotate, Aim). A line above them says what the next click in the view does (placing a light, aiming, drawing a zone, focusing), with a Cancel button. Short messages such as "Deleted 3 lights · Undo" appear there too: deleting asks nothing, the message offers Undo.
+- **Bottom middle:** undo, redo and the tools for the selection (Move, Rotate, Aim). A line above them says what the next click in the view does (placing a light or an artist, aiming, drawing a zone, focusing), with a Cancel button. Short messages such as "Deleted 3 lights · Undo" appear there too: deleting asks nothing, the message offers Undo.
 - **Top right:** buttons to jump the camera, save a screenshot, show or hide the crowd, list every keyboard shortcut (?) and open the settings.
 - **Nothing to show yet** (no venue, or a venue without a model): the view says so and offers the next step.
 
@@ -127,7 +129,7 @@ Fixtures that are not moving heads are simplified:
 - **Place** fixtures on any surface (ceiling, truss, wall, floor) by clicking.
 - **Set** dimmer, color, zoom, focus, pan and tilt. Focus is the distance at which the beam edge is sharpest; it is softer nearer and farther.
 - **Move and rotate** with a gizmo (G / R). Hold Shift to snap rotation to 5 degrees.
-- **Aim** with T and a click on a surface. With several lights selected, the Spread and Fan sliders then spread the beams out.
+- **Aim** with T and a click on a surface or an artist. With several lights selected, the Spread and Fan sliders then spread the beams out.
 
   ![Aiming four beams in the demo club: each click on the stage points all of them at that spot](images/aim-lights.gif)
 
@@ -154,6 +156,16 @@ Reading the plan uses the Anthropic API with your own API key, entered in that w
 Up to 10 lights at once cast real shadows, on surfaces and in the haze (objects block beams, with light shafts between table legs). The other lights are unshadowed.
 
 You choose which lights under "Casts shadows" in the light's panel, and there is a master switch in the settings.
+
+## Artists
+
+Place the people on stage one at a time, to see how the light falls on them: "+ Place artist" under Artists in the sidebar (Scene), then click where they stand. They stand on whatever is there (floor, stage or riser) and face the camera. They are blue, so they stand out from the dark crowd.
+
+- **Move:** drag an artist in the view, and they walk over what is under their feet. The move gizmo (G) also lifts them.
+- **Turn and size:** the panel on the right sets which way they face and how tall they are. The rotate gizmo (R) turns them too.
+- **Rename, duplicate, delete:** right-click an artist in the list. The eye hides one.
+
+They are saved with the venue, and undo covers them like the lights. C hides only the crowd. They are not on the exported plans, and "Copy to another venue" leaves them behind.
 
 ## Crowd
 
@@ -216,21 +228,22 @@ The **?** button in the app lists the keyboard shortcuts too.
 
 | Input | Action |
 |---|---|
-| Click a light | Select it |
+| Click a light or an artist | Select it |
 | Ctrl-click or Cmd-click, Shift-click (in the list or the 3D view) | Add a light to the selection or take it out (Shift-click in the list selects a range) |
 | Ctrl+A / Cmd+A | Select all lights |
 | Click a group (Ctrl/Cmd-click to add) | Select the lights of a saved group |
-| Esc | Close the open popover, else cancel what the next click would do (place a light, aim, focus, draw a zone, pick a point for a rider plan), else deselect, else leave the saved camera |
+| Esc | Close the open popover, else cancel what the next click would do (place a light or an artist, aim, focus, draw a zone, pick a point for a rider plan), else deselect, else leave the saved camera |
 
 ### Editing
 
 | Input | Action |
 |---|---|
 | G / R | Move / rotate gizmo for the selection (several lights turn about the middle of the selection) |
+| Drag an artist | Move them over the floor or stage |
 | Shift (while rotating) | Snap to 5 degrees |
-| T, then click a surface | Aim the selected lights at that point, shown by a crosshair (moving heads by pan and tilt, other lights by turning them). Esc cancels |
+| T, then click a surface or an artist | Aim the selected lights at that point, shown by a crosshair (moving heads by pan and tilt, other lights by turning them). Esc cancels |
 | Delete | Remove the selection (the message that follows offers Undo) |
-| Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (or Ctrl+Y) | Undo and redo edits to the lights and groups |
+| Ctrl/Cmd+Z, Shift+Ctrl/Cmd+Z (or Ctrl+Y) | Undo and redo edits to the lights, groups and artists |
 
 ### View
 
@@ -246,6 +259,7 @@ The **?** button in the app lists the keyboard shortcuts too.
 |---|---|
 | A venue | Rename |
 | A saved camera | Rename, update to the current view, delete |
+| An artist in the list | Rename, duplicate, delete |
 | A light in the list | Rename, duplicate, delete (with several selected: duplicate or delete all) |
 
 ## Limits to know about

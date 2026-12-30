@@ -100,3 +100,14 @@ test('no lights, no gizmo; hiding keeps the lights for when it comes back', () =
   gizmo.hide()
   expect(gizmo.manager.gizmos.positionGizmo!.attachedNode).toBeNull()
 })
+
+test('someone standing turns only about the vertical, and a light picked next about every axis again', () => {
+  const { gizmo } = setup({ person: [0, 0, 0], light: [0, 3, 0] })
+  gizmo.setMode('rotate')
+  const { xGizmo, yGizmo, zGizmo } = gizmo.manager.gizmos.rotationGizmo!
+  const rings = () => [xGizmo, yGizmo, zGizmo].map((ring) => ring.attachedNode?.name ?? null)
+  gizmo.attach(['person'], true)
+  expect(rings()).toEqual([null, 'fixture-person', null])
+  gizmo.attach(['light'])
+  expect(rings()).toEqual(['fixture-light', 'fixture-light', 'fixture-light'])
+})

@@ -1,4 +1,17 @@
-import type { Atmosphere, CameraView, CatalogFile, Crowd, CrowdZone, DraftResult, Fixture, FixtureGroup, RiderFile, Similarity, Venue } from '@preflight/shared'
+import type {
+  Artist,
+  Atmosphere,
+  CameraView,
+  CatalogFile,
+  Crowd,
+  CrowdZone,
+  DraftResult,
+  Fixture,
+  FixtureGroup,
+  RiderFile,
+  Similarity,
+  Venue,
+} from '@preflight/shared'
 
 /** Whether this is the demo on the website, which has no server: api.demo.ts takes the place of this file there. */
 export const DEMO: boolean = false
@@ -45,6 +58,13 @@ export const saveCrowd = (id: string, crowd: Crowd) =>
     body: JSON.stringify({ crowd }),
   })
 
+export const saveArtists = (id: string, artists: Artist[]) =>
+  request<Venue>(`/venues/${id}`, {
+    method: 'PATCH',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ artists }),
+  })
+
 export const saveAtmosphere = (id: string, atmosphere: Atmosphere) =>
   request<Venue>(`/venues/${id}`, {
     method: 'PATCH',
@@ -52,7 +72,7 @@ export const saveAtmosphere = (id: string, atmosphere: Atmosphere) =>
     body: JSON.stringify({ atmosphere }),
   })
 
-/** A whole copy of a venue (model, lights, groups, crowd, haze, views). */
+/** A whole copy of a venue (model, lights, groups, crowd, artists, haze, views). */
 export const duplicateVenue = (id: string) => request<Venue>(`/venues/${id}/duplicate`, { method: 'POST' })
 
 /** A new venue made from the demo club that ships with pre(f)light (model, lights, groups, haze, crowd, views). */

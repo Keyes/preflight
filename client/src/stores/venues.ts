@@ -1,7 +1,7 @@
 import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
 import * as api from '../api'
-import type { Atmosphere, CameraView, Crowd, Venue } from '@preflight/shared'
+import type { Artist, Atmosphere, CameraView, Crowd, Venue } from '@preflight/shared'
 import { AMBIENT_DEFAULT, HAZE_DEFAULT } from '../domain/atmosphere'
 import { partKey, useAutosave } from './autosave'
 
@@ -154,6 +154,13 @@ export const useVenues = defineStore('venues', () => {
     save(id, 'crowd', (v) => api.saveCrowd(id, JSON.parse(JSON.stringify(v.crowd)) as Crowd))
   }
 
+  function setArtists(id: string, artists: Artist[]) {
+    const venue = venues.value.find((v) => v.id === id)
+    if (!venue) return
+    venue.artists = artists
+    save(id, 'artists', (v) => api.saveArtists(id, v.artists ?? []))
+  }
+
   /** Makes a whole copy of a venue, listed after it, and opens it. */
   async function duplicate(id: string) {
     await autosave.flush(id) // the copy is made from what the server has
@@ -220,6 +227,7 @@ export const useVenues = defineStore('venues', () => {
     replaceModel,
     setAtmosphere,
     setCrowd,
+    setArtists,
     currentViews,
     setViews,
   }

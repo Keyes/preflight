@@ -1,7 +1,7 @@
 import { computed, reactive, ref, watch } from 'vue'
 import { defineStore } from 'pinia'
 import * as api from '../api'
-import type { Fixture, FixtureGroup } from '@preflight/shared'
+import type { Fixture, FixtureGroup, Venue } from '@preflight/shared'
 import { GENERIC_ID, GENERIC_MOVING_HEAD } from '../domain/profiles'
 import type { RotationReadout } from '../scene/SelectionGizmo'
 import { partKey, useAutosave } from './autosave'
@@ -59,7 +59,7 @@ export const useRig = defineStore('rig', () => {
 
   // --- undo and redo ---------------------------------------------------------------------------
   //
-  // Every edit calls `touch()` before it changes anything. The first call for a venue remembers the lights as they
+  // Every edit, also one of the artists (stores/artists.ts), calls `touch()` before it changes anything. The first call for a venue remembers the lights as they
   // are; the edits of one tick (a bulk action is many small ones) are then recorded together as one step.
 
   const histories = new Map<string, FixtureHistory>()
@@ -72,12 +72,13 @@ export const useRig = defineStore('rig', () => {
   let pendingKey: string | null = null
   let pendingAll = false
   const pendingIds = new Set<string>()
+  const listsOf = (venue: Venue) => ({ groups: venue.groups ?? [], artists: venue.artists ?? [] })
 
   function touch(label: string, key: string | null, ids: readonly string[] | 'all') {
     if (applying) return
     const venue = venues.current
     if (!venue) return
-    if (!histories.has(venue.id)) histories.set(venue.id, new FixtureHistory(venue.fixtures ?? [], venue.groups ?? []))
+    if (!histories.has(venue.id)) histories.set(venue.id, new FixtureHistory(venue.fixtures ?? [], listsOf(venue)))
     if (!scheduled) {
       scheduled = true
       pendingVenue = venue.id
@@ -96,7 +97,7 @@ export const useRig = defineStore('rig', () => {
     const history = histories.get(pendingVenue)
     const venue = venues.venues.find((v) => v.id === pendingVenue)
     if (!history || !venue) return
-    if (history.record(venue.fixtures ?? [], pendingAll ? 'all' : [...pendingIds], pendingLabel, pendingKey, performance.now(), venue.groups ?? []))
+    if (history.record(venue.fixtures ?? [], pendingAll ? 'all' : [...pendingIds], pendingLabel, pendingKey, performance.now(), listsOf(venue)))
       historyVersion.value++
   }
 
@@ -120,7 +121,10 @@ export const useRig = defineStore('rig', () => {
     if (!result) return
     applying = true
     venue.fixtures = result.fixtures
-    if (result.groups) venue.groups = result.groups
+    if (result.lists) {
+      venue.groups = result.lists.groups
+      venues.setArtists(venue.id, result.lists.artists)
+    }
     applying = false
     selectedIds.value = result.ids.filter((id) => result.fixtures.some((f) => f.id === id))
     historyVersion.value++
@@ -513,6 +517,7 @@ export const useRig = defineStore('rig', () => {
   }
 
   return {
+    touch,
     importLights,
     forgetHistory,
     aim,

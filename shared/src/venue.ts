@@ -156,6 +156,22 @@ export const crowdSchema = z.object({
 })
 export type Crowd = z.infer<typeof crowdSchema>
 
+/** A person on stage, placed by hand. */
+export const artistSchema = z.object({
+  id,
+  name: nameSchema,
+  /** where their feet are, world meters (glTF axes, Y up) */
+  position: z.tuple([coord, coord, coord]),
+  /** the way they face: radians around the vertical axis, 0 along +Z */
+  yaw: z.number(),
+  /** how tall they are, meters */
+  height: z.number().min(1).max(2.5),
+  /** false hides them */
+  shown: z.boolean().default(true),
+})
+export type Artist = z.infer<typeof artistSchema>
+export const artistListSchema = listWithIds(artistSchema, 100)
+
 /** Names of a model's parts switched off in the viewer: each name once. */
 export const hiddenTagsSchema = z
   .array(z.string().min(1).max(200))
@@ -178,6 +194,8 @@ export interface Venue {
   atmosphere?: Atmosphere
   /** the crowd (absent until the first zone or option is saved) */
   crowd?: Crowd
+  /** the people on stage, in display order */
+  artists?: Artist[]
   /** names of the model's parts switched off in the viewer (SketchUp tags, or a glTF model's top-level nodes) */
   hiddenTags?: string[]
   /** saved camera positions, in display order */

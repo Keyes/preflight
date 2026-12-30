@@ -1,4 +1,4 @@
-import type { Fixture, FixtureGroup } from '@preflight/shared'
+import type { Artist, Fixture, FixtureGroup } from '@preflight/shared'
 
 /** Keeps at most this many steps per venue. */
 const MAX_STEPS = 100
@@ -12,6 +12,14 @@ interface Change {
   after: string | null
 }
 
+/** What a venue has besides its lights that undo covers. These lists are short, so a step keeps them whole. */
+export interface VenueLists {
+  groups: readonly FixtureGroup[]
+  artists: readonly Artist[]
+}
+
+const NO_LISTS: VenueLists = { groups: [], artists: [] }
+
 export interface HistoryStep {
   label: string
   /** steps with the same key that follow each other closely are merged (null: never merged) */
@@ -22,8 +30,8 @@ export interface HistoryStep {
   /** the order of all fixtures before and after the step */
   orderBefore: string[]
   orderAfter: string[]
-  /** the groups as JSON before and after, when the step changed them */
-  groups?: { before: string; after: string }
+  /** the groups and artists as JSON before and after, when the step changed them */
+  lists?: { before: string; after: string }
 }
 
 /** What an undo or redo did, so the caller can show it and select the affected lights. */
@@ -32,12 +40,12 @@ export interface HistoryResult {
   label: string
   /** the fixtures the step touched that exist afterwards */
   ids: string[]
-  /** the groups as they are now, when the step changed them */
-  groups?: FixtureGroup[]
+  /** the groups and artists as they are now, when the step changed them */
+  lists?: { groups: FixtureGroup[]; artists: Artist[] }
 }
 
 /**
- * Undo and redo for one venue's fixtures. It does not watch anything: the caller says when a batch of edits is
+ * Undo and redo for one venue's fixtures, groups and artists. It does not watch anything: the caller says when a batch of edits is
  * finished (`record`), and this works out what changed since the last time by comparing the fixtures as JSON, and
  * stores just those differences. Undoing puts the old JSON back; fixtures that did not change keep their identity.
  */
@@ -46,16 +54,16 @@ export class FixtureHistory {
   readonly redoSteps: HistoryStep[] = []
   private baseline = new Map<string, string>()
   private order: string[] = []
-  private groupsJson = '[]'
+  private listsJson = ''
 
-  constructor(fixtures: readonly Fixture[], groups: readonly FixtureGroup[] = []) {
-    this.rebaseline(fixtures, groups)
+  constructor(fixtures: readonly Fixture[], lists = NO_LISTS) {
+    this.rebaseline(fixtures, lists)
   }
 
-  private rebaseline(fixtures: readonly Fixture[], groups: readonly FixtureGroup[]) {
+  private rebaseline(fixtures: readonly Fixture[], lists: VenueLists) {
     this.baseline = new Map(fixtures.map((f) => [f.id, JSON.stringify(f)]))
     this.order = fixtures.map((f) => f.id)
-    this.groupsJson = JSON.stringify(groups)
+    this.listsJson = JSON.stringify(lists)
   }
 
   /**
@@ -68,7 +76,7 @@ export class FixtureHistory {
     label: string,
     key: string | null,
     now = performance.now(),
-    groups: readonly FixtureGroup[] = [],
+    lists = NO_LISTS,
   ): boolean {
     const byId = new Map(fixtures.map((f) => [f.id, f]))
     const ids = candidates === 'all' ? new Set([...this.baseline.keys(), ...byId.keys()]) : new Set(candidates)
@@ -81,9 +89,9 @@ export class FixtureHistory {
     }
     const orderAfter = fixtures.map((f) => f.id)
     const orderChanged = orderAfter.join('|') !== this.order.join('|')
-    const groupsAfter = JSON.stringify(groups)
-    const groupsChanged = groupsAfter !== this.groupsJson
-    if (changes.size === 0 && !orderChanged && !groupsChanged) return false
+    const listsAfter = JSON.stringify(lists)
+    const listsChanged = listsAfter !== this.listsJson
+    if (changes.size === 0 && !orderChanged && !listsChanged) return false
 
     const orderBefore = this.order
     for (const [id, change] of changes) {
@@ -91,8 +99,8 @@ export class FixtureHistory {
       else this.baseline.set(id, change.after)
     }
     this.order = orderAfter
-    const groupsStep = groupsChanged ? { before: this.groupsJson, after: groupsAfter } : undefined
-    this.groupsJson = groupsAfter
+    const listsStep = listsChanged ? { before: this.listsJson, after: listsAfter } : undefined
+    this.listsJson = listsAfter
     this.redoSteps.length = 0
 
     const count = changes.size
@@ -103,7 +111,7 @@ export class FixtureHistory {
       changes,
       orderBefore,
       orderAfter,
-      ...(groupsStep ? { groups: groupsStep } : {}),
+      ...(listsStep ? { lists: listsStep } : {}),
     }
     const top = this.undoSteps[this.undoSteps.length - 1]
     if (key && top && top.key === key && now - top.time < COALESCE_MS) {
@@ -114,10 +122,10 @@ export class FixtureHistory {
         else top.changes.set(id, change)
       }
       top.orderAfter = orderAfter
-      if (groupsStep) top.groups = { before: top.groups?.before ?? groupsStep.before, after: groupsStep.after }
+      if (listsStep) top.lists = { before: top.lists?.before ?? listsStep.before, after: listsStep.after }
       top.time = now
-      const groupsSame = !top.groups || top.groups.before === top.groups.after
-      if ([...top.changes.values()].every((c) => c.before === c.after) && top.orderBefore.join('|') === orderAfter.join('|') && groupsSame) this.undoSteps.pop()
+      const listsSame = !top.lists || top.lists.before === top.lists.after
+      if ([...top.changes.values()].every((c) => c.before === c.after) && top.orderBefore.join('|') === orderAfter.join('|') && listsSame) this.undoSteps.pop()
     } else {
       this.undoSteps.push(step)
       if (this.undoSteps.length > MAX_STEPS) this.undoSteps.shift()
@@ -168,9 +176,9 @@ export class FixtureHistory {
     }
     this.order = order
     const ids = [...step.changes].filter(([, change]) => change[side] !== null).map(([id]) => id)
-    if (step.groups) {
-      this.groupsJson = step.groups[side]
-      return { fixtures, label: step.label, ids, groups: JSON.parse(step.groups[side]) as FixtureGroup[] }
+    if (step.lists) {
+      this.listsJson = step.lists[side]
+      return { fixtures, label: step.label, ids, lists: JSON.parse(step.lists[side]) as HistoryResult['lists'] }
     }
     return { fixtures, label: step.label, ids }
   }

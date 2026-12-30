@@ -1,5 +1,6 @@
 import * as z from 'zod'
 import {
+  artistListSchema,
   atmosphereSchema,
   crowdSchema,
   crowdZoneSchema,
@@ -25,7 +26,13 @@ export const venueOrderBody = z.object({ ids: z.array(z.string()).max(1000) })
 
 /** PATCH /api/venues/:id: any of these, at least one */
 export const venuePatchBody = z
-  .object({ name: nameSchema.optional(), atmosphere: atmosphereSchema.optional(), crowd: crowdSchema.optional(), hiddenTags: hiddenTagsSchema.optional() })
+  .object({
+    name: nameSchema.optional(),
+    atmosphere: atmosphereSchema.optional(),
+    crowd: crowdSchema.optional(),
+    artists: artistListSchema.optional(),
+    hiddenTags: hiddenTagsSchema.optional(),
+  })
   .refine((body) => Object.values(body).some((v) => v !== undefined), 'nothing to change')
 
 /** PUT /api/venues/:id/views: all of the venue's saved views */

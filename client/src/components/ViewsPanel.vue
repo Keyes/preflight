@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, ref } from 'vue'
 import type { CameraView } from '@preflight/shared'
+import { useArtists } from '../stores/artists'
 import { useCameras } from '../stores/cameras'
 import { useRig } from '../stores/rig'
 import { useVenues } from '../stores/venues'
@@ -11,6 +12,7 @@ import SidebarSection from './SidebarSection.vue'
 const store = useVenues()
 const cameras = useCameras()
 const rig = useRig()
+const artists = useArtists()
 
 const menu = ref<{ x: number; y: number; id: string } | null>(null)
 const renamingId = ref<string | null>(null)
@@ -22,9 +24,10 @@ function saveCurrent() {
   if (view) void startRename(view)
 }
 
-/** A click here is about the camera, so its panel takes the place of a selected light's (the number keys leave the selection). */
+/** A click here is about the camera, so its panel takes the place of a selected light's or artist's (the number keys leave the selection). */
 function open(view: CameraView) {
   rig.select(null)
+  artists.select(null)
   cameras.open(view.id)
 }
 

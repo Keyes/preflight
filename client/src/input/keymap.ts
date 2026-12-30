@@ -72,16 +72,17 @@ export const KEYMAP: readonly KeymapEntry[] = [
     what: 'Look through a saved camera',
     brief: true,
   },
-  { group: 'Selecting', keys: 'Click', what: 'Select a light' },
+  { group: 'Selecting', keys: 'Click', what: 'Select a light or an artist' },
   { group: 'Selecting', keys: `${MOD}-click`, what: 'Add to or take out of the selection' },
   { group: 'Selecting', keys: 'Shift-click', what: 'Select a range in the list' },
   { group: 'Selecting', command: 'selectAll', bindings: [{ key: 'a', mod: true }], what: 'Select all lights' },
   { group: 'Selecting', command: 'escape', bindings: [{ key: 'Escape' }], what: 'Cancel, deselect, or leave the camera', inControls: true },
   { group: 'Editing', command: 'move', bindings: [{ key: 'g' }], what: 'Move gizmo', brief: true },
   { group: 'Editing', command: 'rotate', bindings: [{ key: 'r' }], what: 'Rotate gizmo (Shift snaps to 5°)', brief: true },
+  { group: 'Editing', keys: 'Drag an artist', what: 'Move them over the floor or stage' },
   // T for target: A is the camera's
-  { group: 'Editing', command: 'aim', bindings: [{ key: 't' }], what: 'Aim: then click a surface', brief: true },
-  { group: 'Editing', command: 'delete', bindings: [{ key: 'Delete' }, { key: 'Backspace' }], what: 'Delete the selected lights' },
+  { group: 'Editing', command: 'aim', bindings: [{ key: 't' }], what: 'Aim: then click a surface or artist', brief: true },
+  { group: 'Editing', command: 'delete', bindings: [{ key: 'Delete' }, { key: 'Backspace' }], what: 'Delete the selection' },
   // Undo and redo also work from a slider, so a change made with it can be taken back at once.
   { group: 'Editing', command: 'undo', bindings: [{ key: 'z', mod: true, shift: false }], what: 'Undo', inControls: true },
   {

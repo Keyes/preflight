@@ -44,7 +44,7 @@ interface RotationRingInternals {
 }
 
 /**
- * The move and rotate gizmo on the selected lights. With one light it sits on the light; with several it sits on an
+ * The move and rotate gizmo on the selected lights, or on an artist. With one light it sits on the light; with several it sits on an
  * invisible pivot at their middle, and dragging it carries them all along, turning them about the pivot. While Shift is
  * held, turning snaps to 5° steps and the ring shows tick marks; the angle is reported for the readout next to the pointer.
  */
@@ -89,9 +89,14 @@ export class SelectionGizmo {
     this.manager.rotationGizmoEnabled = mode === 'rotate'
   }
 
-  /** Puts the gizmo on these lights: on the light itself, or on the pivot at the middle of several (turned back to neutral). */
-  attach(ids: readonly string[]) {
+  /**
+   * Puts the gizmo on these lights: on the light itself, or on the pivot at the middle of several (turned back to neutral).
+   * With `upright` it turns only about the vertical, for a person who stands.
+   */
+  attach(ids: readonly string[], upright = false) {
     this.ids = [...ids]
+    const { rotationGizmo } = this.manager.gizmos
+    if (rotationGizmo) rotationGizmo.xGizmo.isEnabled = rotationGizmo.zGizmo.isEnabled = !upright
     const roots = this.roots()
     if (roots.length === 0) {
       this.manager.attachToNode(null)

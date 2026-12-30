@@ -39,6 +39,7 @@ The app opens glTF models (`.glb`). For a SketchUp model, [export a `.glb` from 
 
   ![Aiming four beams in the demo club: each click on the stage points all of them at that spot](docs/images/aim-lights.gif)
 
+- **Artists and crowd:** place people on stage by hand and fill the floor with a crowd, to see how the light falls on them.
 - **Camera planning:** save positions with height, zoom and focus, note the gear and operator for the crew, and export 16:9 screenshots.
 
   ![Looking through a saved camera at the bar of the demo club: a 16:9 frame over the view, with height, zoom, focus and the info for the crew beside it](docs/images/camera-frame.png)

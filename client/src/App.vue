@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { modelUrl } from './api'
+import ArtistInspector from './components/ArtistInspector.vue'
 import CameraFrame from './components/CameraFrame.vue'
 import CameraInspector from './components/CameraInspector.vue'
 import CrowdPanel from './components/CrowdPanel.vue'
@@ -21,6 +22,7 @@ import VenuesWindow from './components/VenuesWindow.vue'
 import { KEYMAP, keysFor, keysOf } from './input/keymap'
 import { useShortcuts } from './input/shortcuts'
 import { useViewer } from './stores/viewer'
+import { useArtists } from './stores/artists'
 import { useCameras } from './stores/cameras'
 import { useCatalog } from './stores/catalog'
 import { useLayout } from './stores/layout'
@@ -34,6 +36,7 @@ const viewer = useViewer()
 const cameras = useCameras()
 const catalog = useCatalog()
 const rig = useRig()
+const artists = useArtists()
 const layout = useLayout()
 const transfer = useTransfer()
 const riderImport = useRider()
@@ -183,6 +186,7 @@ onMounted(async () => {
       </button>
       <template v-if="layout.dockOpen">
         <FixtureInspector v-if="rig.selectedIds.length" />
+        <ArtistInspector v-else-if="artists.selected" />
         <CameraInspector v-else-if="cameras.active" />
         <div v-else class="empty">
           <p class="lead">No light selected</p>

@@ -17,7 +17,7 @@ interface Waiting {
 }
 
 /**
- * Saves the parts of venues (lights, haze, crowd, views, hidden model parts) a moment after the last change to each. A part
+ * Saves the parts of venues (lights, haze, crowd, artists, views, hidden model parts) a moment after the last change to each. A part
  * is saved one save at a time; a change made while one runs is saved right after it. A save that fails leaves the change as
  * it is on screen and is tried again later, and with the next change. Plain TypeScript, so it is tested with fake timers.
  */
@@ -90,7 +90,7 @@ export class Autosave {
 }
 
 /** A part of a venue, as autosave keys it: everything of one venue starts with its id. */
-export const partKey = (venueId: string, part: 'lights' | 'atmosphere' | 'crowd' | 'views' | 'hiddenTags') => `${venueId}/${part}`
+export const partKey = (venueId: string, part: 'lights' | 'atmosphere' | 'crowd' | 'artists' | 'views' | 'hiddenTags') => `${venueId}/${part}`
 
 /** The one autosave for the app, and what it could not save. */
 export const useAutosave = defineStore('autosave', () => {

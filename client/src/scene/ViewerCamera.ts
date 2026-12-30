@@ -91,6 +91,7 @@ function savePose(venueId: string, state: CameraState) {
  */
 export class ViewerCamera {
   readonly camera: UniversalCamera
+  private readonly mouse: FreeCameraMouseInput
   private jump: Observer<Scene> | null = null
   private readonly frame: Observer<Scene>
   /** the venue whose pose is remembered, and whether moves count (the plan view is only a passing look) */
@@ -130,7 +131,9 @@ export class ViewerCamera {
     camera.attachControl(canvas, true)
     this.camera = camera
     // A drag turns the camera along the screen, also when it is rolled: Babylon turns it as if it were level.
-    ;(camera.inputs.attached.mouse as FreeCameraMouseInput).onPointerMovedObservable.add(({ offsetX, offsetY }) => {
+    this.mouse = camera.inputs.attached.mouse as FreeCameraMouseInput
+    this.mouse.onPointerMovedObservable.add(({ offsetX, offsetY }) => {
+      if (!this.mouse._allowCameraRotation) return
       const [right, down] = turnForDrag(offsetX, offsetY, camera.rotation.z)
       camera.cameraRotation.y += (right - offsetX) / camera.angularSensibility
       camera.cameraRotation.x += (down - offsetY) / camera.angularSensibility
@@ -207,6 +210,11 @@ export class ViewerCamera {
   /** Shift held: moves several times as fast. */
   setFast(on: boolean) {
     this.camera.speed = WALK_SPEED * (on ? FAST_FACTOR : 1)
+  }
+
+  /** While off, a drag does not turn the camera (it moves something in the view). */
+  setTurning(on: boolean) {
+    this.mouse._allowCameraRotation = on
   }
 
   /** A venue is on screen: the camera goes where it was left in it, else to `fallback`, level, and remembers its moves for it. */

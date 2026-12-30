@@ -87,7 +87,7 @@ export async function createVenue(name: string): Promise<Venue> {
 }
 
 /**
- * Copies a venue whole: model, lights, groups, crowd, atmosphere and views. Ids inside the venue stay as they are, because
+ * Copies a venue whole: model, lights, groups, crowd, artists, atmosphere and views. Ids inside the venue stay as they are, because
  * they only have to be unique within one venue. The copy is listed right after the original.
  */
 export async function duplicateVenue(id: string): Promise<Venue | undefined> {

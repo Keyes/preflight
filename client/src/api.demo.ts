@@ -44,6 +44,7 @@ const notKept = () => Promise.resolve(venue)
 export const saveViews = notKept
 export const saveFixtures = notKept
 export const saveCrowd = notKept
+export const saveArtists = notKept
 export const saveAtmosphere = notKept
 export const saveHiddenTags = notKept
 
