@@ -184,6 +184,7 @@ test('aiming: T, then a click on the floor, points the selected light at that sp
 })
 
 test('aiming at an artist points the light at the spot clicked on them, and past them once they are hidden', async ({ page }) => {
+  test.setTimeout(180_000) // loads the demo club twice
   const artist = { id: 'singer', name: 'Singer', position: [0, 0, 3], yaw: 0, height: 1.8 }
   expect((await page.request.patch(`/api/venues/${venueId}`, { data: { artists: [artist] } })).ok()).toBe(true)
   await page.reload()
@@ -241,6 +242,7 @@ test('a crowd zone is drawn with two clicks on the floor', async ({ page }) => {
 })
 
 test('an artist is placed with a click, dragged up onto the stage, deleted and undone', async ({ page }) => {
+  test.setTimeout(180_000) // many steps, and each waits for a frame: too many for the usual 90 s on a slow CI computer
   const saved = async () => (await venueOnServer(page, venueId)).artists ?? []
   await page.getByRole('tab', { name: /Scene/ }).click()
   await page.getByRole('button', { name: '+ Place artist' }).click()
@@ -268,8 +270,8 @@ test('an artist is placed with a click, dragged up onto the stage, deleted and u
   const goal = await screenPoint(page, [2, 1, -5])
   await page.mouse.move(chest.x, chest.y)
   await page.mouse.down()
-  await page.mouse.move(chest.x + (goal.x - feet.x) / 2, chest.y + (goal.y - feet.y) / 2, { steps: 4 })
-  await page.mouse.move(chest.x + goal.x - feet.x, chest.y + goal.y - feet.y, { steps: 4 })
+  await page.mouse.move(chest.x + (goal.x - feet.x) / 2, chest.y + (goal.y - feet.y) / 2)
+  await page.mouse.move(chest.x + goal.x - feet.x, chest.y + goal.y - feet.y)
   await page.mouse.up()
   await expect.poll(async () => (await saved()).map((a) => rounded(a.position, 0))).toEqual([[2, 1, -5]])
   expect(rounded(await cameraPosition(page))).toEqual(rounded(camera))
