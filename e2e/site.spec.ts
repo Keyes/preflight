@@ -41,6 +41,7 @@ test('a camera from the list shows its picture and its values, and opens large w
 for (const [name, file] of [
   ['fixture picker', 'fixture-picker'],
   ['light settings', 'light-settings'],
+  ['artists on stage', 'artists'],
   ['Export window', 'export'],
   ['camera sheet', 'camera-sheet'],
 ])

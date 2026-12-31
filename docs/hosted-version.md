@@ -21,7 +21,7 @@ What a hosted version has to change, by file:
 | Area | Today | Why it matters for hosting |
 |---|---|---|
 | Server entry (`server/src/index.ts`) | A plain `node:http` server; `server.listen(PORT)` binds every interface. No login, no sessions, no CORS headers. `readBody` does not check the content type. | Anyone who can reach the port can read, change and delete every venue. A web page can send a `text/plain` POST to it (a "simple" request, no CORS preflight), and a DNS-rebinding page can read it. Also a concern for self-hosting. |
-| Venues (`server/src/services/venues.ts`) | One folder per venue in `server/data/venues/<id>/`: `venue.json` (name, order, fixtures, groups, views, crowd, atmosphere), `model.skp`, `model.glb`, and for riders `rider.pdf` and `rider.json`. Venue ids are UUIDs. `sortIndex` is global. `listVenues` reads the whole folder. `updateVenue` is read-modify-write with no lock. | No owner on a venue; one global order; last write wins (`PUT /fixtures` replaces the whole list, so two tabs or two people silently overwrite each other). |
+| Venues (`server/src/services/venues.ts`) | One folder per venue in `server/data/venues/<id>/`: `venue.json` (name, order, fixtures, groups, views, crowd, artists, atmosphere), `model.skp`, `model.glb`, and for riders `rider.pdf` and `rider.json`. Venue ids are UUIDs. `sortIndex` is global. `listVenues` reads the whole folder. `updateVenue` is read-modify-write with no lock. | No owner on a venue; one global order; last write wins (`PUT /fixtures` replaces the whole list, so two tabs or two people silently overwrite each other). |
 | Sizes | The sample venue: `.skp` 10 MB, `.glb` 10.8 MB, rider PDF 3.4 MB, `venue.json` 72 KB. | About 25 MB per venue with a model and a rider. |
 | Uploads | `.skp` up to 500 MB (`MAX_UPLOAD`), checked by magic bytes and hashed while streaming. Rider PDFs up to 40 MB. | 500 MB is fine on your own machine, too much for a free hosted account. |
 | Converter (`server/src/services/convert.ts`) | `execFile` of `converter/build/skp2glb` inside the upload request, timeout 120 s. The converter "version" is the binary's size and modification time. | Native code parsing untrusted files, in the API process's user, during an HTTP request. The version scheme only works with one binary on one machine. |
@@ -67,7 +67,7 @@ Postgres tables (sketch):
 | `users` | id, email, name, created_at |
 | `teams` | id, name, created_at (every user gets a personal team at sign-up) |
 | `memberships` | team_id, user_id, role (`owner`, `editor`, `viewer`) |
-| `venues` | id (UUID, as today), team_id, name, sort_index (per team), status, error, revision, doc (JSONB: fixtures, groups, views, crowd, atmosphere, hiddenTags), model_blob, model_hash, converter_version, created_at, updated_at |
+| `venues` | id (UUID, as today), team_id, name, sort_index (per team), status, error, revision, doc (JSONB: fixtures, groups, views, crowd, artists, atmosphere, hiddenTags), model_blob, model_hash, converter_version, created_at, updated_at |
 | `blobs` | key, team_id, kind (`skp`, `glb`, `pdf`, `rider`), size, sha256, created_at |
 | `share_links` | token (random, 128 bits), venue_id, created_by, expires_at, revoked_at |
 | `jobs` | id, kind (`convert`, `validate-glb`, `render-plan`), venue_id, state, attempts, error, created_at, finished_at |
