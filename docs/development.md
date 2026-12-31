@@ -93,13 +93,13 @@ How a release is made is in [CONTRIBUTING.md](../CONTRIBUTING.md#releasing-the-d
 | `npm run test:e2e` | Browser tests. Install the browser once with `npx playwright install chromium`. |
 | `npm run check` | Everything CI runs except the browser tests: formatting, lint, unused code, type checks, unit tests and the client build. |
 
-The browser tests open the demo club in a headless Chromium, check that it renders, and use the view as a person would (moving the camera, selecting and aiming lights, placing one, drawing a crowd zone, the rider wizard's plan view). Another opens the website and its demo from plain files, with no server behind them. They fail on any error the page logs. They start their own server and client on ports 3199 and 5199, with a scratch data folder, so your venues are never touched, and serve the website on port 5198.
+The browser tests open the demo club in a headless Chromium, check that it renders, and use the view as a person would (moving the camera, selecting and aiming lights, placing one, placing and dragging an artist, drawing a crowd zone, the rider wizard's plan view). Another opens the website and its demo from plain files, with no server behind them. They fail on any error the page logs. They start their own server and client on ports 3199 and 5199, with a scratch data folder, so your venues are never touched, and serve the website on port 5198.
 
 ## Where data is stored
 
 Each venue is a folder `server/data/venues/<id>/` (git-ignored):
 
-- `venue.json`: name, order, saved cameras with their info for the crew, fixtures, haze and room light. Fixture parameters are normalized values from 0 to 1, like DMX channels, which keeps the door open for live DMX input.
+- `venue.json`: name, order, saved cameras with their info for the crew, fixtures, artists, crowd, haze and room light. Fixture parameters are normalized values from 0 to 1, like DMX channels, which keeps the door open for live DMX input.
 - `model.glb`: the model the viewer loads, either a glTF upload as it was uploaded or a converted SketchUp upload.
 - `model.skp`: the uploaded file, for SketchUp venues. Uploading an identical file again skips the conversion, unless the converter has been rebuilt since.
 

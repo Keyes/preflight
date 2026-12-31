@@ -355,6 +355,10 @@ button {
   width: 146.9%;
   margin-left: -46.9%;
 }
+.shot.artists img {
+  width: 123.7%;
+  margin-left: -23.7%;
+}
 /* white paper would glare on this page, so only the lightbox shows it at full brightness */
 .shot.paper {
   aspect-ratio: 1724 / 1148;
@@ -512,6 +516,17 @@ button {
 }
 .features h3 {
   margin-bottom: 8px;
+}
+.features .middle {
+  align-items: center;
+}
+.features .middle h2 {
+  margin-top: 0;
+}
+/* at the top it would cover the value of "Facing" */
+.artists .enlarge {
+  top: auto;
+  bottom: 10px;
 }
 
 .download {
